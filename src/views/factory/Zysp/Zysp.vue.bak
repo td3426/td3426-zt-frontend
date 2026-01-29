@@ -1,0 +1,326 @@
+<template>
+    <div class="zt-page-content">
+        <div style="min-width:1450px;">
+            <!-- <div class="flex flex-align-center" style="overflow: auto;margin:20px 20px 0 20px;background: white;">
+                <div style="background: rgba(255,255,255,1);padding: 20px;" class="flex-1 flex-justify-between flex-align-center">
+                    <div style="font-size:18px;line-height: 40px;color:rgba(41,41,41,1);">等待对方签约</div>
+                </div>
+                <div style="width: 300px;background: rgba(255,255,255,1);padding: 20px;" class="flex-justify-between flex-align-center">
+                    <el-input placeholder="合同"
+                            prefix-icon="el-icon-search"
+                            v-model="input2"></el-input>
+                </div>
+                <div class="screen-button">查询</div>
+            </div> -->
+            <div style="margin:30px;" class="flex flex-pack-justify">
+                <div class="flex-1"></div>
+                <el-button @click="showSubmit()" size="small" type="warning">创建新商品</el-button>
+            </div>
+            <div style="overflow: auto;margin:0 20px 20px 20px;background: white;">
+                <div class="content-table">
+                    <div style="padding:20px;">
+                        <el-table v-if="list" :data="list" style="width: 100%" ref="_table">
+                            <el-table-column style="text-align: center" prop="date1" label="产品" width="380">
+                                <template slot-scope="scope">
+                                    <div @click="gotoDetail(scope.row.product_no)" class="flex">
+                                        <div class="left-coverImg flex-justify-between">
+                                            <img v-if="(scope.row.product_fashion || '').length>0" :src="imgUrl+scope.row.product_fashion[0].design_photos[0]" alt="">
+                                        </div>
+                                        <div style="text-align:left;" class="flex-1 flex-justify-between">
+                                            <h3 v-if="scope.row.name" class="font14-grey ellipsis2">{{scope.row.name}}</h3>
+                                            <!-- <p v-if="scope.row.createdBy" class="text-type">设计师：{{scope.row.createdBy}}</p> -->
+                                            <!-- <p v-if="scope.row.createdBy" class="text-company">{{scope.row.createdBy}}</p> -->
+                                        </div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <!-- <el-table-column prop="product_no" label="商品编号">
+                            </el-table-column> -->
+                            <el-table-column prop="visit_count" label="浏览量">
+                            </el-table-column>
+                            <el-table-column prop="sale_amount" label="成交总额">
+                                <template slot-scope="scope">
+                                    <div>￥{{scope.row.sale_amount}}</div>
+                                </template>
+                            </el-table-column>
+                            <!-- <el-table-column prop="date3" width="150px" label="上线平台">
+                                <template slot-scope="scope">    
+                                    <div class="flex">
+                                        <div style="width:100px;text-align:left;">
+                                            <el-checkbox v-model="scope.row.date6.checkbox1">集市</el-checkbox>
+                                        </div>
+                                        <div @click="soldOut(scope.row)" style="cursor:pointer;">下架</div>
+                                    </div>
+                                    <div class="flex">
+                                        <div style="width:100px;text-align:left;">
+                                            <el-checkbox v-model="scope.row.date6.checkbox2">销售手册</el-checkbox>
+                                        </div>
+                                        <a href="" target="_bank">查看</a>
+                                    </div>
+                                </template>
+                            </el-table-column> -->
+                            <el-table-column prop="" label="现货数量">
+                                <template slot-scope="scope">
+                                    <div>{{scope.row.visit_count}}</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="stock" label="订货数量" width="125px">
+                                <template v-if="scope.row.stock" slot-scope="scope">    
+                                    <div class="range-item" v-for="(stock,idx) in scope.row.stock" :key="idx">
+                                        <div class="range">
+                                            <div class="start">{{stock.range.start}}</div>
+                                            <div class="line">
+                                                <span v-if="idx<3">—</span>
+                                                <span v-else>以上</span>
+                                            </div>
+                                            <div class="end">
+                                                <span v-if="idx<3">{{stock.range.end}}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="stock" label="价格(单价)">
+                                <template v-if="scope.row.stock" slot-scope="scope">
+                                    <div class="range-item" v-for="(stock,idx) in scope.row.stock" :key="idx">
+                                        <span>{{stock.price}}</span>
+                                        <i @click="setPrice(scope.row)" style="margin-left:5px;font-size:12px;color:#016FFF;" class="iconfont icon-zf_shejijaingshenp"></i>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="sale_count" width="100px" label="累计销售量">
+                            </el-table-column>
+                            <el-table-column width="120px" label="操作">
+                                <template slot-scope="scope">
+                                    <div class="font14-blue" @click="goMes(scope.row)">填写产品BOM</div>
+                                    <!-- <div class="font14-blue">
+                                        <span @click="showPop(scope.row)">查看打样</span>
+                                    </div> -->
+                                    <div @click="gotolink('/factory/xsdd')" class="font14-blue">查看订单</div>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+                    <div style="text-align: right;">
+                        <el-pagination background layout="prev, pager, next" :current-page.sync="queryOpt.page" :page-size="queryOpt.pagesize" :total="total"></el-pagination>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <el-dialog :title="popTitle" :visible.sync="popVisible">
+            <div v-if="popTitle == '编辑'" class="editor">
+                <div>输入要修改的内容</div>
+                <div style="max-width:300px;">
+                    <el-input v-model="inputValue" placeholder="请输入内容"></el-input>
+                </div>
+            </div>
+            <div v-if="popTitle == '上传自有商品'">
+                <MesSubmit @hide="hidePop()"></MesSubmit>
+            </div>
+            <div v-if="popTitle == '查看打样'">
+                <DrawDesign v-if="item" @hide="hidePop" :imgList="item.product_fashion[0].design_photos"></DrawDesign>
+            </div>
+        </el-dialog>
+
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash';
+    import { IMG_URL_PRE } from '@/config';
+    import { getSelfProducts, } from '@/service/factory';
+    import MesSubmit from './MesSubmit.vue';
+    import DrawDesign from '@/components/factory/DrawDesign.vue';
+    export default {
+        components: {
+            MesSubmit,
+            DrawDesign
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                popTitle:null,
+                popVisible:false,
+                queryOpt: {
+                    pagesize: 15,
+                    page: 1,
+                    sort_by: 0,
+                    sort_dir: 0,
+                    cat_ids: [],
+                },
+                list:null,
+                total:0,
+                input2:"",
+                inputValue:"",
+                item:null,
+            }
+        },
+        watch: {
+            queryOpt:{
+                handler(){
+                    this.debounceRefreshItems();
+                },
+                deep: true
+            }
+        },
+        computed: {},
+        async created() {
+            this.refreshItems();
+            this.debounceRefreshItems = _.debounce(this.refreshItems, 500);
+        },
+        methods: {
+            soldOut() {
+                this.$confirm('请您确认是否要下架？', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+                }).then(() => {
+                this.$message({
+                    type: 'success',
+                    message: '删除成功!'
+                });
+                }).catch(() => {
+                this.$message({
+                    type: 'info',
+                    message: '已取消删除'
+                });          
+                });
+            },
+            editor() {
+                console.log("editor");
+                this.popTitle = "编辑";
+                this.popVisible = true;
+            },
+            goMes(item) {// 查看产品bom
+                this.$router.push("/mes/product/ownProduct?infoCode="+item.product_fashion[0].fashion_no);
+            },
+            refreshItems(){console.log('getSelfProducts');
+                getSelfProducts({
+                    pagesize:this.queryOpt.pagesize,
+                    page:this.queryOpt.page,
+                    // sort_by:this.queryOpt.sort.sort_by,
+                    // sort_dir:this.queryOpt.sort.sort_dir,
+                    // stat:this.queryOpt.stat,  
+                }).then(rst=>{
+                    if (rst.list && rst.list.length>0) {
+                        this.list = rst.list;
+                    }
+                    console.log(this.list);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+            showSubmit(id) {
+                // this.popTitle = "上传自有商品";
+                // this.popVisible = true;
+                this.$router.push({
+                    path:"/factory/submit",
+                    query:{id:id}
+                })
+                
+            },
+            hidePop() {
+                this.popVisible = false;
+            },
+            showPop(item) {
+                this.popTitle = "查看打样";
+                this.popVisible = true;
+                this.item = item;
+            },
+            gotolink(path,id){
+                this.$router.push(path);
+            },
+            gotoDetail(id){
+                this.$router.push('zysp/detail/'+id);
+            },
+        }
+    }
+</script>
+<style scoped src="../style.css"></style>
+<style scoped>
+
+    /*--------查询按钮-------*/
+    .screen-button {
+        width: 48px;
+        text-align: center;
+        height: 30px;
+        line-height: 30px;
+        background: #CC995A;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #FFFFFF;
+        margin-right: 20px;
+        cursor: pointer;
+    }
+
+    /* --------列表内容-------- */
+    .content-table>>> .el-table .cell {
+        text-align: center;
+    }
+    .content-table>>> .el-table {
+        border-top: 1px solid #EBEEF5;
+        border-left: 1px solid #EBEEF5;
+        border-right: 1px solid #EBEEF5;
+    }
+    .content-table>>> .el-button {
+        margin-left: 0;
+        margin-bottom:10px;
+    }
+    .content-table {
+        padding-bottom: 20px;
+    }
+    .left-coverImg {
+        padding-right: 20px;
+    }
+    .left-coverImg img{
+        width: 120px;
+        height: 120px;
+    }
+    .item-name {
+        font-size: 16px;
+        font-weight: bold;
+        color: rgba(41, 41, 41, 1);
+        line-height: 20px;
+    }
+    .right-title {
+        text-align: left;
+        font-size: 16px;
+        font-weight:bold;
+        color: #4D4D4D;
+        line-height: 22px;
+        margin-bottom: 17px;
+    }
+    .right-head {
+        width: 40px;height: 40px;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+    .right-head img {
+        width: 100%;height: 100%;
+    }
+    .td1-right>p{
+        margin-bottom: 7px;
+    }
+    .right-name {
+        text-align: left;
+        font-weight:500;
+        font-size: 14px;
+        color:rgba(128,128,128,1);
+        margin-bottom: 10px;
+    }
+
+    .editor>div:nth-child(-n+2) {
+        margin-bottom: 20px;
+    }
+
+    /* ----------弹框---------- */
+    div.container>>> .el-dialog__body {
+        background: #F5F5F5;
+    }
+    div.container>>> .el-dialog {
+        min-width: 650px;
+    }
+
+</style>

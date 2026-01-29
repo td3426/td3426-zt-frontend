@@ -1,0 +1,69 @@
+
+/* -------内容--------- */
+/* .content-box {
+    display: none;
+    min-height:300px;
+}
+.content-box.cur {
+    display: block;
+} */
+
+/* ----------------------- */
+.pic-wrap-left {
+    position: absolute;
+    left: 60px;
+    top: 85px;
+}
+.pic-wrap-left .line {
+    height: 246px;
+    width: 0;
+    border-right: 1px solid #E9B155;
+    position: relative;
+    left: 11px;
+}
+.pic-wrap-left>div {
+    display: flex;
+    align-items: center;
+    font-size: 16px;
+    color: #808080;
+}
+.pic-wrap-left>div.active {
+    color: #E6A23C;
+}
+.pic-wrap-left>div.active i {
+    background:linear-gradient(180deg,rgba(219,162,76,1) 0%,rgba(250,196,96,1) 100%);
+}
+.pic-wrap-left>div i {
+    width:24px;
+    height:24px;
+    background:#707070;
+    border-radius:50%;
+    opacity:1;
+    margin-right: 26px;
+}
+.content-box {
+    background:rgba(245,245,245,1);
+    box-shadow:0px 3px 6px rgba(0,0,0,0.16);
+    border-radius: 2px;
+    margin-bottom: 45px;
+    position: relative;
+    padding-left: 220px;
+}
+.content-img {
+    width: 750px;
+    min-height: 400px;
+}
+.content-img>div img {
+    width: 750px;
+    margin-bottom: 15px;
+}
+.content-cad {
+    padding: 40px 70px;
+    border:1px solid rgba(204,204,204,1);
+    box-shadow:0px 3px 6px rgba(0,0,0,0.16);
+}
+.content-cad img {
+    width: 62px;
+    height: 71px;
+    margin: 0 10px;
+}

@@ -1,0 +1,649 @@
+<template>
+    <div class="zt-page-content">
+        <!-- <div style="padding:30px 30px;background:#fff;">
+            <div style="width:80%">
+                <div style="font-size:16px;font-weight:bold;">上传设计详情</div>
+            </div>
+        </div> -->
+        <div v-if="showImgs" style="overflow-y:auto;">
+            <el-form :model="ruleForm" :rules="rules1" ref="ruleForm1" label-width="120px">
+                <div class="zt-block">
+                    <div class="zt-block-head">基本信息</div>
+                    <div class="zt-block-content">
+                        <el-form-item label="商品名称" prop="name">
+                            <el-input style="max-width:204px;" v-model="ruleForm.name" placeholder="填写商品名称"></el-input>
+                        </el-form-item>
+                        <el-form-item label="套系名称" prop="series_id">
+                            <div class="flex">
+                                <div style="margin-right:32px;">
+                                    <el-select  v-model="ruleForm.series_id"  placeholder="请选择套系">
+                                        <el-option v-for="item in series" :key="item.id" :label="item.name" :value="item.id">
+                                        </el-option>
+                                    </el-select>
+                                </div>
+                                <div>
+                                    <el-button style="margin-right:20px;" type="primary" plain>选择已有套系</el-button>
+                                    <el-button type="primary" plain>新建套系</el-button>
+                                </div>
+                            </div>
+                        </el-form-item>
+                        <el-form-item label="单品风格" prop="style_id">
+                            <el-select v-model="ruleForm.style_id" placeholder="请选择风格">
+                                <el-option v-for="item in styles" :key="item.id" :label="item.name" :value="item.id">
+                                </el-option>
+                            </el-select>
+                        </el-form-item>
+                        <el-form-item style="margin-bottom:0;" label="单品类目" prop="cat_id">
+                            <el-cascader :options="cats" :show-all-levels="false" :props="{value:'id',label:'name',emitPath:false}"
+                                v-model="ruleForm.cat_id" placeholder="请选择类目">
+                            </el-cascader>
+                        </el-form-item>
+                    </div>
+                </div>
+                <div class="zt-block">
+                    <div class="zt-block-content">
+                        <el-form-item label="3D 单品渲染图" prop="photos1" style="margin-bottom:10px;">
+                            <div>
+                                <UploadImgs v-if="showImgs" v-model="ruleForm.photos1"></UploadImgs>
+                                <div class="font14-grey1" style="position:absolute;right:10px;bottom:6px;">{{ruleForm.photos1.length || 0}}/5</div>
+                            </div>
+                        </el-form-item>
+                        <el-form-item style="padding-top:10px;" prop="design_idea" label="设计理念">
+                            <div style="position:relative;max-width:500px;">
+                                <el-input type="textarea" v-model="ruleForm.design_idea" maxlength="120" rows="5" style="max-width:500px;"></el-input>
+                                <div class="font14-grey1" style="position:absolute;right:10px;bottom:6px;">{{ruleForm.detail.length || 0}}/120</div>
+                            </div>
+                        </el-form-item>
+                        <el-form-item label="设计CAD文件" style="margin-bottom:0;">
+                            <div style="position:relative;">
+                                <UploadCads v-if="showImgs" v-model="ruleForm.photos1"></UploadCads>
+                            </div>
+                        </el-form-item>
+                    </div>
+                </div>
+                <div class="zt-block">
+                    <div class="zt-block-content">
+                        <el-form-item label="设计长宽高">
+                            <el-col :xs="24" :sm="11" :lg="7" :span="6" style="margin:0 40px 10px 0;">
+                                <el-form-item>
+                                    <el-input v-model="ruleForm.size.len" placeholder="长">
+                                        <template slot="append">mm</template>
+                                    </el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="11" :lg="7" :span="6" style="margin:0 40px 10px 0;">
+                                <el-form-item>
+                                    <el-input v-model="ruleForm.size.wlen" placeholder="宽">
+                                        <template slot="append">mm</template>
+                                    </el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :xs="24" :sm="11" :lg="7" :span="6" style="margin:0 40px 10px 0;">
+                                <el-form-item>
+                                    <el-input v-model="ruleForm.size.height" placeholder="高">
+                                        <template slot="append">mm</template>
+                                    </el-input>
+                                </el-form-item>
+                            </el-col>
+                        </el-form-item>
+                        <el-form-item label="标高图">
+                            <div>
+                                <UploadImgs v-if="showImgs" v-model="ruleForm.photos1"></UploadImgs>
+                            </div>
+                        </el-form-item>
+                        <el-form-item label="素材图" style="margin-bottom:0px;">
+                            <div>
+                                <UploadImgs v-if="showImgs" v-model="ruleForm.photos1"></UploadImgs>
+                            </div>
+                        </el-form-item>
+                        <div @click="addStyle()" class="addSeries">
+                            <span>+</span>
+                            <span>点击添加</span>
+                        </div>
+                    </div>
+                </div>
+                <div v-if="ruleForm.product_fashion && ruleForm.product_fashion.length>0">
+                    <div v-for="(item,idx) in ruleForm.product_fashion" :key="idx" class="zt-block">
+                        <div class="zt-block-content">
+                            <div style="padding-bottom:15px;">附件{{idx+1}}</div>
+                            <el-form-item label="名称" prop="name">
+                                <div class="flex" style="width:90%">
+                                    <el-input style="max-width:204px;" v-model="ruleForm.name" placeholder="填写名称"></el-input>
+                                    <div style="text-align:right;" class="flex-1">
+                                        <i @click="removeStyle(idx)" style="font-size:22px;color:#016FFF;" class="iconfont icon-icon7"></i>
+                                    </div>
+                                </div>
+
+                            </el-form-item>
+                            <el-form-item label="设计长宽高">
+                                <el-col :xs="24" :sm="11" :lg="7" :span="7" style="margin:0 10px 10px 0;">
+                                    <el-form-item>
+                                        <el-input v-model="ruleForm.size.len" placeholder="长">
+                                            <template slot="append">mm</template>
+                                        </el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :xs="24" :sm="11" :lg="7" :span="7" style="margin:0 10px 10px 0;">
+                                    <el-form-item>
+                                        <el-input v-model="ruleForm.size.wlen" placeholder="宽">
+                                            <template slot="append">mm</template>
+                                        </el-input>
+                                    </el-form-item>
+                                </el-col>
+                                <el-col :xs="24" :sm="11" :lg="7" :span="7" style="margin:0 10px 10px 0;">
+                                    <el-form-item>
+                                        <el-input v-model="ruleForm.size.height" placeholder="高">
+                                            <template slot="append">mm</template>
+                                        </el-input>
+                                    </el-form-item>
+                                </el-col>
+                            </el-form-item>
+                            <el-form-item :prop="'product_fashion.'+ idx +'.design_photos'" :rules="rules1.design_photos" label="标高图">
+                                <div>
+                                    <UploadImgs v-if="showImgs" v-model="item.design_photos"></UploadImgs>
+                                </div>
+                            </el-form-item>
+                            <el-form-item :prop="'product_fashion.'+ idx +'.photos'" :rules="rules1.photos" label="素材图" style="margin-bottom:0px;">
+                                <div>
+                                    <UploadImgs v-if="showImgs" v-model="item.photos"></UploadImgs>
+                                </div>
+                            </el-form-item>
+                        </div>
+                    </div>
+                </div>
+                <div class="zt-block">
+                    <div class="zt-block-content">
+                        <el-form-item class="input-red" style="margin-bottom:60px;" prop="price_design_percent" label="销售信息">
+                            <div style="padding-top:62px;position:relative;left:-76px;" class="flex flex-align-center">
+                                <div style="font-size:24px;color:#F66F6A;margin-right:10px;">分成比例：按销售额每单</div>
+                                <div style="margin-right:10px;">
+                                    <el-input style="width:80px;" type="number" v-model="ruleForm.price_design_percent"></el-input>
+                                </div>
+                                <div style="font-size:24px;color:#F66F6A;">%</div>
+                            </div>
+                        </el-form-item>
+                        <div class="ruleDesc">
+                            <div>签单规则</div>
+                            <div>
+                                <p>1.上架的设计提交后，该作品会在设计超市中展示，工厂可查看并购买。</p>
+                                <p>2.每个作品最多能被10家工厂同时合作。</p>
+                                <p>3.按销售额每单分成后，工厂卖出一件商品，设计师都可以获得分成，可在“设计管理”中查看。</p>
+                                <p>4.选择已屏蔽的工厂后，该工厂无法看到本作品。</p>
+                            </div>
+                        </div>
+
+                        <div style="max-width:400px;margin:50px auto 0;" class="flex flex-justify-around">
+                            <el-button size="small" type="text" style="margin-right:40px;" @click="submitShow()">
+                                <i style="font-size:14px;position:relative;top:1px;margin-right:5px;" class="iconfont icon-sousuo"></i>
+                                <span>上架预览</span>
+                            </el-button>
+                            <el-button size="small" style="margin-right:40px;" @click="submitShow()" type="primary" plain>存草稿</el-button>
+                            <el-button size="small" @click="submitShow()" type="primary">上 传</el-button>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- <div class="block">
+                    <div class="header">设置尺寸、款式颜色及材质</div>
+                    <div style="padding:20px;">
+                        <el-form-item label="商品尺寸" prop="size.height">
+                            <el-col :span="8">
+                                <el-form-item prop="size.len">
+                                    <el-input v-model="ruleForm.size.len" placeholder="长">
+                                        <template slot="append">mm</template>
+                                    </el-input>
+                                </el-form-item>
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item prop="size.wlen">
+                                    <el-input v-model="ruleForm.size.wlen" placeholder="宽">
+                                        <template slot="append">mm</template>
+                                    </el-input>
+                                </el-form-item>
+                                
+                            </el-col>
+                            <el-col :span="8">
+                                <el-form-item prop="size.height">
+                                    <el-input v-model="ruleForm.size.height" placeholder="高">
+                                        <template slot="append">mm</template>
+                                    </el-input>
+                                </el-form-item>
+                                
+                            </el-col>
+                        </el-form-item>
+                        <el-form-item label="商品款式" prop="product_fashion">
+                            <div v-if="ruleForm.product_fashion" class="shopStyle">
+                                <div v-for="(item,idx) in ruleForm.product_fashion" :key="idx" class="shopStyle-item">
+                                    <el-form-item style="margin-bottom:22px;" label="主要颜色">
+                                        <div v-if="item.color && item.color.colors" class="flex" style="height:40px;">
+                                            <el-form-item :prop="'product_fashion.'+ idx +'.color.colors'" :rules="rules1.color">
+                                                <div style="margin-right:20px;">
+                                                    <SelectColors v-model="item.color.colors"></SelectColors>
+                                                </div>
+                                            </el-form-item>
+                                            <el-form-item :prop="'product_fashion.'+ idx +'.color.text'" :rules="rules1.text">
+                                                <div><el-input v-model="item.color.text" placeholder="请输入颜色"></el-input></div>
+                                            </el-form-item>
+                                        </div>
+                                    </el-form-item>
+                                    <el-form-item style="margin-bottom:22px;" :prop="'product_fashion.'+ idx +'.material'" :rules="rules1.material" label="主要材质">
+                                        <el-input style="max-width:350px;" v-model="item.material" placeholder="请填写主要材质"></el-input>
+                                    </el-form-item>
+                                    <div class="design_photos">
+                                        <el-form-item label="设计作品展示图" :prop="'product_fashion.'+ idx +'.design_photos'" :rules="rules1.design_photos" label-width="123px">
+                                            <div style="padding:40px 0 0 0;">
+                                                <UploadImgs v-if="showImgs" v-model="item.design_photos"></UploadImgs>
+                                            </div>
+                                        </el-form-item>
+                                        <el-form-item label="设计效果3D渲染图" :prop="'product_fashion.'+ idx +'.photos'" :rules="rules1.photos" style="margin-bottom:10px;" label-width="140px">
+                                            <div style="padding:40px 0 0 0;">
+                                                <UploadImgs v-if="showImgs" v-model="item.photos"></UploadImgs>
+                                            </div>
+                                        </el-form-item>
+                                    </div>
+                                </div>
+                            </div>
+                        </el-form-item>
+                    </div>
+                </div> -->
+                <!-- <div class="block">
+                    <div class="header">产品详情 <span style="font-weight:400;font-size:12px;color:#808080;line-height:17px;">(上传宽度750px)</span></div>
+                    <div style="padding:20px;position:relative;">
+                        <el-form-item>
+                            <el-upload action="xx" list-type="picture-card" :accept="uploadAccept" :limit="5"
+                                :http-request="upload3dImg" :on-exceed="upload3dImgLimit" :before-upload="beforeUpload" :file-list="ruleForm.detail">
+                                
+                                <i class="el-icon-plus"></i>
+                            </el-upload>
+                        </el-form-item>
+                        <div class="font14-grey" v-if="ruleForm.detail" style="position:absolute;right:20px;bottom:20px;">{{ruleForm.detail.length || 0}}/5</div>
+                    </div>
+                </div> -->
+                <!-- <el-form-item style="padding:10px 0 0 20px;" prop="design_idea" label="设计理念">
+                    <el-input type="textarea" v-model="ruleForm.design_idea" style="max-width:350px;"></el-input>
+                </el-form-item> -->
+                <!-- <div class="block">
+                    <el-form-item style="padding:20px 20px;margin:0;border-bottom:1px solid #ccc;" prop="price_design_percent" label="分成比例">
+                        <div class="flex flex-align-center">
+                            <div class="font14-black" style="margin-right:10px;">按销售额每单</div>
+                            <div style="margin-right:10px;">
+                                <el-input style="width:80px;" v-model="ruleForm.price_design_percent"></el-input>
+                                </div>
+                            <div class="font14-black">%</div>
+                        </div>
+                    </el-form-item>
+                    <div style="font-size:14px;padding:20px 30px;cursor:pointer;" class="flex flex-align-center">
+                        <div style="margin-right:20px;">选择要屏蔽的工厂</div>
+                        <el-select  v-model="ruleForm.blacklist"  placeholder="请选择">
+                            <el-option v-for="item in blacklists" :key="item.id" :label="item.name" :value="item.id">
+                            </el-option>
+                        </el-select>
+                    </div>
+                </div> -->
+                <!-- <div style="padding:0 30px;line-height:25px;" class="font14-black">
+                    <div style="font-weight:bold;">签单规则:</div>
+                    <div>1、上架的设计提交后，该作品会在设计超市中展示，工厂可查看并购买</div>
+                    <div>2、每个作品最多能被10家工厂同时合作</div>
+                    <div>3、按销售额每单分成后，工厂每卖出一件商品，设计师都可以获得分成，可在“设计管理”中查看</div>
+                    <div>4、选择已屏蔽的工厂后，该工厂无法看到本作品</div>
+                </div>
+                <div style="padding:25px 30px 30px 30px;">
+                    <el-button size="small" type="warning" @click="submitShow()">确认发布</el-button>
+                </div> -->
+            </el-form>
+        </div>
+
+        <el-dialog :title="popTitle" :visible.sync="popVisible">
+            <div style="width:80%;margin:0 auto;text-align:center;padding-bottom:20px;">
+                <p style="font-size:16px;color:#292929;">作品发布确认</p>
+                <p style="font-size:14px;color:#808080;">作品发布后，工厂即可在设计超市中同步，请仔细核对作品详情</p>
+            </div>
+            <div style="text-align:center;border-top:1px solid #ccc;padding-top:25px;">
+                <el-button style="margin-right:20px;" size="small" type="warning" @click="submitHide()">再修改一下</el-button>
+                <el-button size="small" type="warning" @click="fchzSubmit">确认并发布</el-button>
+            </div>
+        </el-dialog>
+
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash';
+    import localForage from 'localforage';
+    import { IMG_URL_PRE } from '@/config';
+    import store from '@/store';
+    import { getCats, getStyles, getSeries,getProductById } from '@/service/item';
+    import { uploadFile } from '@/service/common';
+    import { addProduct,addPercentProduct,getBlacklists,getProduct,setProduct,getPercentProduct,setPercentProduct } from '@/service/design';
+    import { fetchTree } from '@/util';
+    // import SelectColors from '@/components/SelectColors.vue';
+    import UploadImgs from '@/components/upload/UploadImgs.vue';
+    import UploadCads from '@/components/upload/UploadCads.vue';
+
+    export default {
+        components:{
+            UploadImgs,UploadCads
+        },
+        props: {
+
+        },
+        computed: {
+            
+        },
+        data() {
+            return {
+                imgUrl: IMG_URL_PRE,
+                popTitle:null,
+                popVisible:false,
+                uploadAccept: 'image/jpeg,image/gif,image/png',
+                ruleForm: {
+                    name: null,
+                    // memo:null,
+                    design_idea:null,
+                    cat_id: null,
+                    style_id: null,
+                    series_id:null,
+                    size: {
+                        len: null,
+                        wlen: null,
+                        height: null,
+                    },
+                    photos1:[],
+                    detail: [],
+                    product_fashion:[
+                        {color:{ colors:"#FF0200", text:"红色", },
+                        material:null,photos:null,design_photos:null,},
+                    ],
+                    publish:true,
+                    tpl_id: null,
+                    tpl_params:[],
+                    price:null,
+                },
+                rules1: {
+                    name: [{ required: true, message: '填写商品名称', trigger: 'blur' }],
+                    series_id: [{ required: true, message: '请选择套系', trigger: 'blur' }],
+                    style_id: [{ required: true, message: '请选择风格', trigger: 'blur' }],
+                    cat_id: [{ required: true, message: '请选择类目', trigger: 'blur' }],
+                    photos1: [{ required: true, message: '请上传3D 单品渲染图', trigger: 'blur' }],
+                    [`size.len`]: [{ required: true, message: '请填写商品长度', trigger: 'blur' }],
+                    [`size.wlen`]: [{ required: true, message: '请填写商品宽度', trigger: 'blur' }],
+                    [`size.height`]: [{ required: true, message: '请填写商品高度', trigger: 'blur' }],
+                    product_fashion: [{ required: true, message: '', trigger: 'blur' }],
+                    design_idea: [{ required: true, message: '请填写设计理念', trigger: 'blur' }],
+                    price_design_percent: [{ required: true, message: '请填写分成比例', trigger: 'blur' }],
+                    material: [{ required: true, message: '请填写主要材质', trigger: 'blur' }],
+                    color: [{ required: true, message: '请选择款式颜色', trigger: 'blur' }],
+                    photos: [{ required: true, message: '请上传作品展示图', trigger: 'blur' }],
+                    design_photos: [{ required: true, message: '请上传3D渲染图', trigger: 'blur' }],
+                },
+                step: 0,
+                cats: [],
+                styles: [],
+                series:[],
+                blacklists:[],
+                product_no:null,
+                showImgs:false,
+            }
+        },
+        async created() {
+            this.product_no = this.$route.query.id;
+            this.cats = fetchTree(await getCats(),0);
+            this.styles = await getStyles();
+            this.series = await getSeries();
+            this.blacklists = await getBlacklists(store.state.loginUser.user.comp_id,1);
+        },
+        mounted() {
+            if (this.product_no) {
+                getPercentProduct(this.product_no).then(rst => {
+                    if (rst) {
+                        this.ruleForm = {
+                            name: rst.name,
+                            // memo:"rst.memo",
+                            price_design_percent:rst.price_design_percent,
+                            design_idea:rst.design_idea,
+                            cat_id: rst.cat.id,
+                            style_id: rst.style.id,
+                            detail:[],
+                            series_id:rst.series.id,
+                            size: rst.size,
+                            product_fashion:rst.product_fashion,
+                            publish:true,
+                        };
+                        if (rst.blacklist) {
+                            this.ruleForm.blacklist = rst.blacklist;
+                        }
+                        if (rst.detail) {
+                            for (let img of rst.detail.split(',')) {
+                                this.ruleForm.detail.push({
+                                    status:"success",
+                                    uid:new Date().getTime(),
+                                    url:IMG_URL_PRE+img,
+                                });
+                            }
+                        }
+                        if (rst.product_fashion && rst.product_fashion.length>0) {
+                            this.ruleForm.product_fashion.forEach(function (e,index) {
+                                e.color = JSON.parse(e.color);
+                            })
+                        }
+                        this.showImgs = true;
+                    }
+                    console.log(rst);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            } else {
+                this.showImgs = true;
+            }
+        },
+        methods: {
+            back() {
+                this.step--;
+            },
+            beforeUpload(file) {
+                const isLt2M = file.size / 1024 / 1024 < 2;
+                if (!isLt2M) {
+                    this.$message.error('上传LOGO图片大小不能超过 2MB!');
+                }
+                return isLt2M;
+            },
+            upload3dImg(item) {
+                uploadFile(item.file,{
+                    onUploadProgress:(event)=>{
+                        item.file.percent = event.loaded/event.total*100
+                        item.onProgress(item.file)
+                    }
+                }).then(url => {
+                    this.ruleForm.detail.push({
+                        status:"success",
+                        uid:new Date().getTime(),
+                        url:IMG_URL_PRE+url
+                    });
+                    // console.log(this.ruleForm.design_photos);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+            upload3dImgLimit(files) {
+                this.$alert('最多只能上传5张', 
+                '温馨提示', {confirmButtonText: '好的',
+                });
+            },
+            uploadStyleImg(item) {
+                uploadFile(item.file,{
+                    onUploadProgress:(event)=>{
+                        item.file.percent = event.loaded/event.total*100
+                        item.onProgress(item.file)
+                    }
+                }).then(url => {
+                    this.ruleForm.product_fashion.forEach(function(e) {
+                        e.photos.push({
+                            status:"success",
+                            uid:new Date().getTime(),
+                            url:IMG_URL_PRE+url
+                        });
+                    })
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+            uploadStyleImgLimit(files) {
+                this.$alert('最多只能上传1张', 
+                '温馨提示', {confirmButtonText: '好的',
+                });
+            },
+            // 添加款式
+            addStyle() {
+                var obj = {color:{ colors:"", text:"", },material:null,photos:null,};
+                this.ruleForm.product_fashion.push(obj);
+                console.log(this.ruleForm.product_fashion);
+            },
+            removeStyle(index) {
+                if (index != 0) {
+                    this.$confirm('是否确认删除?', '温馨提示', { confirmButtonText: '确定',
+                    cancelButtonText: '取消', type: 'warning',
+                    }).then(() => {
+                        this.$message({ type: 'success', message: '删除成功!' });
+                        this.ruleForm.product_fashion.splice(index,1);
+                    });
+                } else {
+                    this.$alert('请至少保留一个款式', 
+                    '温馨提示', {confirmButtonText: '好的',
+                    });
+                }
+                
+            },
+            submitShow() {
+                this.$refs['ruleForm1'].validate((valid) => {
+                    if (valid) {
+                        this.popTitle = "温馨提示";
+                        this.popVisible = true;
+                    }
+                });
+            },
+            submitHide() {
+                this.popVisible = false;
+            },
+            fchzSubmit:_.debounce(function(){
+                let _item = _.clone(this.ruleForm);
+                if (_item.detail && _item.detail.length>0) {
+                    _item.detail=_item.detail.reduce((pre,cur)=>{
+                        pre.push(cur.url.replace(IMG_URL_PRE,''));
+                        return pre;
+                    },[]).join();
+                }
+                _item.product_fashion.forEach(function(e) {
+                    e.photos = e.photos.reduce((pre,cur)=>{
+                        pre.push(cur.replace(IMG_URL_PRE,''));
+                        return pre;
+                    },[]);
+                    e.design_photos = e.design_photos.reduce((pre,cur)=>{
+                        pre.push(cur.replace(IMG_URL_PRE,''));
+                        return pre;
+                    },[]);
+                    e.color = JSON.stringify(e.color);
+                })
+                _item.tpl_params = [];
+                _item.publish = _item.publish ? 1:0;
+                console.log(_item);
+                if (this.product_no) {
+                    _item.product_no = this.product_no;
+                    setPercentProduct(_item).then(rst => {
+                        this.$message.success('修改成功');
+                        this.submitHide();
+                        this.$router.push('/desgin/fchz');
+                    }).catch(err => {
+                        this.$message.error(err.message);
+                    });
+                } else {
+                    addPercentProduct(_item).then(rst => {
+                        this.$message.success('上传成功');
+                        this.submitHide();
+                        this.$router.push('/desgin/fchz');
+                    }).catch(err => {
+                        this.$message.error(err.message);
+                    });
+                }
+            },1000),
+        }
+    }
+</script>
+<style>
+
+</style>
+<style scoped src="../style.css"></style>
+<style scoped>
+    .shopStyle {
+        background: #F5F5F5;
+    }
+    .shopStyle-item {
+        padding: 20px 10px;
+        /* border-bottom: 1px solid #CCCCCC; */
+    }
+    .shopStyle-header {
+        padding-left: 10px;
+        margin-bottom: 10px;
+    }
+    .shopStyle-header>div {
+        font-size: 14px;
+        color: #4D4D4D;
+    }
+    .shopStyle-header>div:last-child {
+        color: #CC995A;
+        margin-left: 40px;
+        cursor: pointer;
+    }
+    .addSeries {
+        padding-left:120px;
+        padding-top: 20px;
+        cursor: pointer;
+    }
+    .addSeries>span {
+        display: inline-block;
+        vertical-align: top;
+        font-size: 14px;
+        color: #016FFF;
+    }
+    .addSeries>span:first-child {
+        width: 18px;
+        height: 18px;
+        line-height: 15px;
+        text-align: center;
+        font-size: 18px;
+        color: #016FFF;
+        border: 1px solid #016FFF;
+        border-radius: 50%;
+        position: relative;
+        top: 2px;
+        margin-right: 5px;
+    }
+    .ruleDesc {
+        padding:0 45px;
+        line-height:25px;
+        font-size: 14px;
+        color: #808080;
+    }
+    .ruleDesc>div>p {
+        margin-bottom: 0;
+    }
+    .ruleDesc>div:last-child {
+        padding-left: 60px;
+    }
+    .input-red>>> .el-input__inner {
+        border: 1px solid #F66F6A;
+    }
+    .input-red>>> .el-form-item__error {
+        left: 198px;
+    }
+    div>>> .el-switch__label.is-active {
+        color: #CC995A;
+    }
+    div>>> .el-dialog {
+        max-width: 270px;
+    }
+
+    
+</style>

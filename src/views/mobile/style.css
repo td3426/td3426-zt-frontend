@@ -1,0 +1,99 @@
+.bg_img {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+}
+.font14-grey {
+    font-size: 14px;
+    font-weight: 500;
+    color: #4D4D4D;
+    line-height: 20px;
+}
+.font14-grey1 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #808080;
+    line-height: 20px;
+}
+.ellipsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+}
+.ellipsis2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+/*---------------头部-----------------*/
+.h5_header {
+    width: 100%;
+    max-width: 640px;
+    height: 44px;
+    background: #EDEDED;
+    display: flex;
+    position: fixed;
+    top: 0;left: 0;
+    right: 0;
+    margin: 0 auto;
+    z-index: 99;
+  }
+  .h5_header_left {
+    position: absolute;
+    left: 1%;
+    top: 8%;
+  }
+  .h5_header_left i {
+    font-size: 26px;
+    padding: 0 5px;
+  }
+  .h5_header_center {
+    width: 80%;
+    line-height: 44px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0 auto 0;
+    text-align: center;
+  }
+  .mobile {
+    width: 100%;
+    max-width: 650px;
+    margin: 0 auto 0;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    background:linear-gradient(180deg,rgba(253,253,253,1) 0%,rgba(250,250,250,1) 100%);
+  }
+  .scroll {
+    height: 100%;
+    overflow-y: auto;
+  }
+  .mobile-scroll {
+    height: calc(100% - 44px);
+    overflow-y: auto;
+    margin-top: 44px;
+  }
+/*--------------滚动条样式----------------*/
+.mobile ::-webkit-scrollbar {
+    width: 1px;
+    height: 1px;
+}
+.mobile ::-webkit-scrollbar-track-piece {
+    background-color: rgba(0, 0, 0, 0.1);
+    /* -webkit-border-radius: 6px; */
+}
+.mobile ::-webkit-scrollbar-thumb:vertical {
+    height: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    /* -webkit-border-radius: 6px; */
+}
+.mobile ::-webkit-scrollbar-thumb:horizontal {
+    width: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    /* -webkit-border-radius: 6px; */
+}

@@ -1,0 +1,137 @@
+<template>
+    <div class="flex" style="background:rgba(245,245,245,1);box-shadow: rgb(136, 136, 136) 5px 5px 5px;border-radius:10px;overflow: hidden;border: 1px solid #eee;">
+        <div style="width: 300px;">
+            <img :src="ad.img">
+        </div>
+        <div class="flex-1 flex flex-align-center flex-pack-center">
+            <div class="flex-1" style="padding: 20px;">
+                <el-carousel :interval="2000" arrow="always" height="420px">
+                    <el-carousel-item v-for="(item,index) in comp" :key="index">
+                        <div class="carousel-inner">
+                            <div class="flex">
+                                <div><img v-if="item.fashions" :src="imgUrl+item.fashions[0].designPhotos[0]" style="width: 260px;height: 260px;"></div>
+                                <div class="detail" style="width:calc(100% - 280px)">
+                                    <img v-if="item.fashions" style="width:60px;height:60px;border-radius:50%;" :src="imgUrl+item.fashions[0].designPhotos[0]">
+                                    <div style="font-size:16px;font-weight:bold;color:rgba(41,41,41,1);overflow:hidden;display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 2;">{{item.name}}</div>
+                                    <div style="font-size:14px;color:rgba(128,128,128,1);">
+                                        <span style="font-weight:bold;margin-right:40px;">历史订单</span>
+                                        <span style="font-size:18px;font-wight:bold;">{{item.orderCount || 0}}</span>
+                                        <span style="font-size:14px;"> 单</span>
+                                    </div>
+                                    <div style="font-size:14px;color:rgba(128,128,128,1);">
+                                        <div style="margin-bottom:10px;">
+                                            <span style="font-weight:bold;margin-right:40px;">报名工厂</span>
+                                            <span style="font-size:18px;font-weight:bold;">{{item.cooperatedCount || 0}}</span>
+                                            <span style="font-size:14px;"> 家</span>
+                                        </div>
+                                        <div style="margin-bottom:20px;">
+                                            <el-button type="info" @click="popAddPur(item,'1')" size="small" plain>我要上架</el-button>
+                                            <!-- <el-button type="info" @click="popAddPur(item,'2')" size="small" plain>放入采购车</el-button> -->
+                                        </div>
+                                        <div style="background:rgba(245,245,245,1);padding:10px;-webkit-box-orient: vertical;-webkit-line-clamp: 3;" class="font14-grey1">{{item.designIdea}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="facts">
+                                <div class="title">合作工厂</div>
+                                <div style="width:160px;height:80px;" class="flex flex-align-center flex-pack-center" v-for="(fact,_index) in item.companyItems" :key="_index">
+                                    <!-- <div class="background_a" :style="'background-image:url('+imgUrl+fact.comp.logo+')'"></div> -->
+                                    <img v-if="fact.comp.logo" :src="imgUrl+fact.comp.logo">
+                                </div>
+                            </div>
+                        </div>
+                    </el-carousel-item>
+                </el-carousel>
+            </div>
+        </div>
+
+        <el-dialog :class="{'dialogActive':popType == 2}" :title="popTitle" :visible.sync="popVisible">
+            <ItemPopShop v-if="popType == 1" :productID="productID" @hide="popHide"></ItemPopShop>
+            <!-- <ItemShopCart v-if="popType == 2" :itemData="itemData" @hide="popHide"></ItemShopCart> -->
+        </el-dialog> 
+    </div>
+</template>
+
+<script>
+    import { IMG_URL_PRE } from '@/config';
+    import ItemPopShop from './ItemPopShop.vue';
+    // import ItemShopCart from '@/views/sale/pur/ItemShopCart.vue';
+    export default {
+        props:['comp'],
+        components: {
+            ItemPopShop,
+            // ItemShopCart,
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                popTitle:"",
+                popVisible:false,
+                popType:1,
+                productID:null,
+                itemData:null,
+                ad: { img: require('@/assets/images/sale/mall/新品家具.png') },
+                
+            }
+        },
+        async created() {
+            console.log("comp1");console.log(this.comp);
+        },
+        methods: {
+            popAddPur(item,type){
+                if (type == 1) {
+                    this.popTitle="请选择需要发布的店铺";
+                } else {
+                    this.popTitle="加入采购车";
+                }
+                this.productID = item.id;
+                this.popVisible=true;
+                this.popType = type;
+                this.itemData = item;
+            },
+            popHide() {
+                this.popVisible=false;
+            },
+        }
+    }
+</script>
+<style scoped src="./style.css"></style>
+<style scoped>
+    div>>> .dialogActive .el-dialog {
+        min-width: 650px;
+    }
+    .carousel-inner {
+        padding: 15px;
+        background: #fff;
+    }
+    .detail{
+        /* font-weight:bold; */
+        margin-left: 15px;
+    }
+
+    .detail>*:not(:first-child){
+        margin-top: 10px;
+    }
+    .facts {
+        margin-top: 40px;
+    }
+
+    .facts>div {
+        display: inline-block;
+        vertical-align: top;
+        text-align: center;
+        width: 20%;
+        height: 80px;
+    }
+    .facts>div>img {
+        height: 100%;
+    }
+
+    .facts .title {
+        background: rgba(245, 245, 245, 1);
+        line-height: 80px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+</style>

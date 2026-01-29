@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+    <link rel="icon" href="<%= BASE_URL %>logo-new.png">
+    <!-- <link rel="stylesheet" href="https://cdn.file.nk.emergen.cn/design/font_v3.0/iconfont.css">
+    <script type="text/jacascript" src="https://cdn.file.nk.emergen.cn/design/font_v3.0/iconfont.js"></script> -->
+    <link rel="stylesheet" href="//at.alicdn.com/t/font_1488606_49zd2igdh4o.css">
+    <script type="text/jacascript" src="//at.alicdn.com/t/font_1488606_49zd2igdh4o.js"></script>
+
+    <title>家居产业智联网</title>
+    <style type="text/css">
+      #tip{
+        display: none;
+        position:fixed;
+        top:0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        text-align: center;
+        padding-top: 200px;
+        z-index: 999;
+      }
+      .icon {
+        width: 1em;
+        height: 1em;
+        vertical-align: -0.15em;
+        fill: currentColor;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="tip">
+      <div style="font-size: 20px;">如需浏览，请复制下面的网址后使用浏览器访问</div>
+      <div id="url" style="margin-top: 50px;font-size: 16px;"></div>
+    </div>
+    <script>
+      if(window.navigator.userAgent.indexOf('WindowsWechat')>=0){
+        document.getElementById('tip').style.display="block";
+        document.getElementById('url').innerText=window.location.href;
+      }
+    </script>
+    <noscript>
+      <strong>We're sorry but client doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+    </noscript>
+    <div id="app"></div>
+    <!-- built files will be auto injected -->
+  </body>
+  
+</html>

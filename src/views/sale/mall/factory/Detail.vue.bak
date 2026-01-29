@@ -1,0 +1,421 @@
+<template>
+    <div class="container" style="overflow-x:hidden;">
+        
+        <div v-if="item && item.id" style="min-width:1200px" class="content">
+            <div>
+                <div class="content-header">工厂款</div>
+                <div class="flex">
+                    <ItemImages v-if="item.fashions" :imgs="item.fashions[colorIndex].designPhotos" :preUrl="imgUrl" width="380px"></ItemImages>
+                    <div class="detail flex-1">
+                        <div class="item-name">{{item.name}}</div>
+                        <div>销售成交量：<b>{{item.cooperatedCount}}</b></div>
+                        <div style="margin-bottom:5px;" class="item-type">
+                            <div style="margin-bottom:9px;" class="flex">
+                                <div style="margin-right:30px;" v-if="item.cat" class="flex flex-align-center">
+                                    <i style="font-size:13px;color:#808080;margin-right:6px;" class="iconfont icon-leimupinleifenleileibie1"></i>
+                                    <span>{{item.cat.name}}</span>
+                                </div>
+                                <div v-if="item.style" class="flex flex-align-center">
+                                    <i style="font-size:15px;color:#808080;margin-right:6px;" class="iconfont icon-fengge"></i>
+                                    <span class="">{{item.style.name}}</span>
+                                </div>
+                            </div>
+                            <div class="flex">
+                                <div style="margin-right:30px;" v-if="item.series" class="flex flex-align-center">
+                                    <i style="font-size:14px;color:#808080;margin-right:6px;" class="iconfont icon-xilie1"></i>
+                                    <span class="">{{item.series.name}}</span>
+                                </div>
+                                <div class="flex flex-align-center">
+                                    <i style="font-size:12px;color:#808080;margin-right:6px;" class="iconfont icon-liulan"></i>
+                                    <span class="">{{item.n_visited}}人看过</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div v-if="item.size">
+                            商品尺寸：
+                            <span>长：{{item.size.len}}mm&nbsp;宽：{{item.size.wlen}}mm&nbsp;高：{{item.size.height}}mm</span>
+                        </div>
+                        <div class="flex">
+                            <span>颜色</span>
+                            <span v-if="item.colors">
+                                <ItemColors @funColor="selectColor($event)" :colors="item.colors"></ItemColors>
+                            </span>
+                        </div>
+                        <div class="flex"><span>主要材质</span>
+                            <span v-if="item.fashions" style="margin-right:15px;">{{item.fashions[colorIndex].material}}</span>
+                        </div>
+                        <div style="width:220px;">
+                            <ItemQuote v-if="item.companyItems && item.companyItems[0]" :quote="item.companyItems[0].prices"></ItemQuote>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <el-button size="small" @click="showPutaway(item)">我要上架</el-button>
+                            <el-button size="small" @click="showShopcart(item,0)">放入采购车</el-button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <!-- <div style="background:rgba(245,245,245,1);margin-top: 20px;">
+                        <div><b style="font-size: 18px;">{{item.factory.name}}</b></div>
+                        <div class="flex">工艺能力<el-rate disabled v-model="item.factory.gynl" style="margin-left: 20px;"></el-rate></div>
+                        <div class="flex">信誉等级<el-rate disabled v-model="item.factory.xydj" style="margin-left: 20px;"></el-rate></div>
+                    </div>
+                    <div style="font-size: 18px;font-weight: bold;margin-top: 20px;">我厂商品推荐</div> -->
+                    
+                    <el-tabs v-model="tabActiveName" @tab-click="handleClick">
+                        <el-tab-pane label="工厂详情" name="first">
+                            <div v-if="item.createdByComp" style="background:#F5F5F5;padding:20px;" class="flex">
+                                <div style="padding-right:30px;border-right:1px solid #CCCCCC">
+                                    <div style="margin-bottom:14px;">
+                                        <b style="font-size: 18px;">{{item.createdByComp.name}}</b>
+                                    </div>
+                                    <div style="margin-bottom:20px;">
+                                        <div @click="showAptitude()" class="font14-blue">查看工厂资质</div>
+                                    </div>
+                                    <div style="margin-bottom:7px;" class="flex">
+                                        <div style="margin-right:12px;">
+                                            <i style="font-size:17px;color:#4D4D4D;position:relative;top:-3px;" class="iconfont icon-nengli"></i></div>
+                                        <div style="margin-right:12px;" class="font14-grey">工艺能力</div>
+                                        <div style="position:relative;top:1px;"><el-rate v-model="item.createdByComp.ability" disabled :colors="colors"></el-rate></div>
+                                    </div>
+                                    <div style="margin-bottom:5px;" class="flex">
+                                        <div style="margin-right:12px;">
+                                            <i style="font-size:18px;color:#4D4D4D;position:relative;top:-2px;" class="iconfont icon-a"></i></div>
+                                        <div style="margin-right:12px;" class="font14-grey">信用等级</div>
+                                        <div style="position:relative;top:1px;"><el-rate v-model="item.createdByComp.credit" disabled :colors="colors"></el-rate></div>
+                                    </div>
+                                    <div style="width:220px;margin:0 auto 10px;" class="flex">
+                                        <div style="margin-right:12px;">
+                                            <i style="font-size:14px;color:#4D4D4D;position:relative;top:-1px;padding: 0 2px;" class="iconfont icon-chaoshi"></i></div>
+                                        <div style="margin-right:12px;" class="font14-grey">现货数量</div>
+                                        <div v-if="company && company.fashionsAbility && company.fashionsAbility[0]" style="position:relative;top:1px;">{{company.fashionsAbility[0].stockCount}}</div>
+                                    </div>
+                                    <div style="width:220px;margin:0 auto 1px;" class="flex">
+                                        <div class="flex" style="margin-right:20px;">
+                                            <div style="margin-right:10px;">
+                                                <i style="font-size:16px;color:#016FFF;position:relative;top:-2px;padding: 0 2px;" class="iconfont icon-bianzu17"></i></div>
+                                            <!-- <div style="margin-right:12px; cursor:pointer;" class="font14-grey1">
+                                                <span @click="showQuote()" style="color:#016FFF;">已打样</span>
+                                            </div> -->
+                                        </div>
+                                        <div class="flex">
+                                            <div style="margin-right:8px;">
+                                                <i style="font-size:17px;color:#016FFF;position:relative;top:-3px;" class="iconfont icon-bianzubeifen2"></i></div>
+                                            <div style="margin-right:12px;" class="font14-grey1">
+                                                <span v-if="company && company.fashionsAbility && company.fashionsAbility[0]" style="color:#016FFF;">工时{{company.fashionsAbility[0].workTime}}h</span>
+                                                <span v-else>未填写工时</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div v-if="company && company.fashionsAbility && company.fashionsAbility[0]" class="qyInfo-futures flex">
+                                        <div v-if="company.fashionsAbility[0].futures && company.fashionsAbility[0].futures[0]" class="flex-1">
+                                            <span>{{company.fashionsAbility[0].futures[0].name}}</span>剩余产能<span v-if="company && company.fashionsAbility[0].futures[0].count">{{company.fashionsAbility[0].futures[0].count}}</span>
+                                            <span v-else>待定</span>
+                                        </div>
+                                        <div v-if="company.fashionsAbility[0].futures && company.fashionsAbility[0].futures[1]">
+                                            <span>{{company.fashionsAbility[0].futures[1].name}}</span>剩余产能<span v-if="company.fashionsAbility[0].futures[1].count">{{company.fashionsAbility[0].futures[1].count}}</span>
+                                            <span v-else>待定</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="padding:10px 0 0 20px;" class="flex-1 flex">
+                                    <div class="head-left flex flex-align-center flex-pack-center">
+                                        <img v-if="item.createdByComp && item.createdByComp.logo" :src="imgUrl+item.createdByComp.logo" alt="">
+                                    </div>
+                                    <div>
+                                        <div style="margin-bottom:10px;" class="font16-black">厂长说：</div>
+                                        <div class="font14-grey1">{{item.createdByComp.desc}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="font-size: 18px;font-weight: bold;margin-top: 20px;">我厂商品推荐</div>
+                            <div class="items" v-if="items" style="margin-top: 20px;">
+                                <div v-for="(_item,idx) of items" :key="idx">
+                                    <img v-if="item.fashions" :src="imgUrl+_item.fashions[0].designPhotos[0]">
+                                    <div>
+                                        <el-button size="small" @click="showPutaway(_item)">我要上架</el-button>
+                                        <el-button size="small" @click="showShopcart(_item,0)">放入采购车</el-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </el-tab-pane>
+                        <el-tab-pane label="产品详情" name="second">
+                            <div style="min-height: 300px;">
+                                <div v-if="item.detail && item.detail.length>0" class="cpDetail">
+                                    <div v-for="(item,index) in item.detail.split(',')" :key="index">
+                                        <img v-if="item" :src="imgUrl+item" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                        </el-tab-pane>
+                    </el-tabs>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧提示栏 -->
+        <FloatPanel></FloatPanel>
+
+        <el-dialog :destroy-on-close="true" :class="{'dialogActive':popTitle == '加入采购车'}" :title="popTitle" :visible.sync="popVisible">
+            <ItemPopShop v-if="popTitle == '请选择需要发布的店铺'" :productID="productID" @hide="popHide"></ItemPopShop>
+            <ItemShopCart v-if="popTitle == '放入采购车'" v-model="shopCart" @hide="popHide"></ItemShopCart>
+            <DrawDesign v-if="popTitle == '查看打样' && item" :imgList="item.fashions[0].designPhotos" @hide="popHide"></DrawDesign>
+            <ItemAptitude v-if="popTitle == '工厂资质' && item" :imgList="item.fashions[0].designPhotos" @hide="popHide"></ItemAptitude>
+        </el-dialog>
+    </div>
+</template>
+
+<script>
+    import { IMG_URL_PRE } from '@/config';
+    import { getItems,getItem } from '@/service/mall';
+    import ItemImages from '@/components/ItemImages.vue';
+    import ItemColors from '@/components/ItemColors.vue';
+    import ItemQuote from '@/components/factory/ItemQuote.vue';
+    import ItemPopShop from '../ItemPopShop.vue';
+    import ItemShopCart from '@/views/sale/pur/ItemShopCart.vue';
+    import DrawDesign from '@/components/factory/DrawDesign.vue';
+    import ItemAptitude from '@/components/factory/ItemAptitude.vue';
+    import FloatPanel from '../Panel.vue';
+    export default {
+        components: {
+            ItemImages,ItemColors,ItemQuote,
+            ItemPopShop,ItemShopCart,DrawDesign,
+            ItemAptitude,FloatPanel,
+        },
+        props: {
+
+        },
+        data() {
+            return {
+                imgUrl: IMG_URL_PRE,
+                popTitle:"",
+                popVisible:false,
+                colors:['#F66F6A','#F66F6A','#F66F6A'],
+                productID:null,
+                shopCart:null,
+                shopCartIdx:null,
+                colorIndex:0,
+                item: null,
+                company: null,
+                tabActiveName:'first',
+                popData:{
+                    img:require('@/assets/images/bg2.jpg'),
+                        name:"北欧实木床双人床主卧现代简约公主床有温馨感",
+                        type:"张浩然",
+                        company:"上海自然制造生态空间有限公司",
+                        mi:"1.8米床单"
+                },
+                queryOpt:{
+                    where:{
+                        ids:null,
+                        key:null,
+                        priceType:[2],
+                        catIds:null,
+                        compIds:[],
+                    },
+                    page:{
+                        pageNumber:1,
+                        pageCount:15,
+                    },
+                    order: [
+                        ["createdAt","desc"]
+                    ],
+                },
+                items:[],
+            }
+        },
+        watch: {
+        },
+        computed: {
+        },
+        created: function () {
+            this.refreshItems();
+        },
+        methods: {
+            refreshItems() {
+                if (this.$route.params.id) {
+                    getItem(this.$route.params.id).then(rst=>{
+                        if (rst) {
+                            this.item=rst;
+                            this.item.size = JSON.parse(this.item.size);
+                            let color = [];
+                            this.item.fashions.forEach(function(e) {
+                                color.push(JSON.parse(e.color));
+                            })
+                            this.item.colors = color;
+                            if (this.item.companyItems && this.item.companyItems.length>0) {
+                                this.company = this.item.companyItems[0];
+                                this.queryOpt.where.compIds.push(this.item.companyItems[0].compId);
+                                this.refreshRows();
+                            }
+                        }
+                        console.log(rst);
+                    }).catch(err => {
+                        this.$message.error(err.message);
+                    });
+                }
+            },
+            refreshRows() {
+                getItems(this.queryOpt).then(rst=>{
+                    if (rst.rows && rst.rows.length>0) {
+                        this.total = rst.count;
+                        this.items=rst.rows;
+                    }
+                    console.log(this.items);
+                }).catch(err => {
+                    this.$message.error(err.message);
+                });
+            },
+            selectColor(index,event) {// 选择不同颜色的款式
+                this.colorIndex = index;
+                console.log(index);
+            },
+            showPutaway(item) {
+                this.popTitle="请选择需要发布的店铺";
+                this.popVisible=true;
+                this.productID = item.id;
+            },
+            showShopcart(item,index) {
+                this.popTitle="放入采购车";
+                this.popVisible=true;
+                this.shopCart = {
+                    id:item.id,
+                    companyItems:item.companyItems,
+                    fashions:item.fashions,
+                    shopCartIdx:index,
+                    colorIndex:this.colorIndex,
+                };
+                console.log(this.shopCart);
+            },
+            showQuote() {
+                this.popTitle = "查看打样";
+                this.popVisible = true;
+            },
+            showAptitude() {
+                this.popTitle = "工厂资质";
+                this.popVisible = true;
+            },
+            popHide() {
+                this.popVisible=false;
+            },
+            handleClick(tab, event) {
+                console.log(tab, event);
+            }
+        }
+    }
+</script>
+<style scoped src="../style.css"></style>
+<style scoped>
+    div>>> .dialogActive .el-dialog {
+        min-width: 650px;
+    }
+    .detail {
+        margin-left: 20px;
+    }
+    .content .detail>div {
+        margin-bottom: 15px;
+    }
+    .content .detail>div>span {
+        margin-right: 10px;
+    }
+    .detail>div:not(:first-child) {
+        margin-top: 10px;
+    }
+    .head-left {
+        width: 60px;height:60px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 10px;
+    }
+    .head-left img {
+        width: auto;
+        height: 100%;
+    }
+    .head-right>div{
+        font-size:14px;
+        color: #808080;
+        line-height: 30px;
+    }
+
+    .item-name {
+        font-size: 18px;
+        font-weight: bold;
+        color: rgba(41, 41, 41, 1);
+    }
+    .item-type>div>div:first-child {
+        min-width: 100px;
+    }
+    .item-type span {
+        display: inline-block;
+        margin-right: 20px;
+        line-height: 25px;
+        font-size: 14px;
+        color: #4D4D4D;
+    }
+    .item-type i{
+        font-size:14px;
+        color:#808080;
+    }
+    .items{
+        overflow: hidden;
+    }
+    .items>div{
+        display: inline-block;
+        vertical-align: top;
+        width: calc(91% / 4);
+        text-align: center;
+        padding: 10px 0;
+        margin-right: 3%;
+    }
+    .items>div:nth-child(4n) {
+        margin-right: 0;
+    }
+    .items>div>*:not(:first-child){
+        margin-top: 20px;
+    }
+    .items img{
+        width: 100%;
+        height: 264px;
+        /* margin-bottom: 20px; */
+    }
+    /* ---产能--- */
+    .qyInfo-futures {
+        max-width: 250px;
+        margin: 5px auto;
+    }
+    .qyInfo-futures>div {
+        font-size: 12px;
+        color: #808080;
+        line-height: 17px;
+        text-align: left;
+    }
+    .qyInfo-futures>div>span {
+        color: #167BFF;
+    }
+    .qyInfo-time {
+        max-width: 250px;
+        margin: 20px auto;
+    }
+    .cpDetail {
+        width: 62.5%;
+        min-width: 650px;
+        margin: 0 auto;
+        padding-top: 30px;
+        padding-bottom: 30px;
+    }
+    .cpDetail>div {
+        margin-bottom: 20px;
+    }
+    .cpDetail>div:last-child {
+        margin-bottom: 0;
+    }
+    .cpDetail>div>img {
+        width: 100%
+    }
+</style>
+<style scoped>
+    div.container>>> .el-dialog {
+        max-width: 550px;
+    }
+    
+
+</style>

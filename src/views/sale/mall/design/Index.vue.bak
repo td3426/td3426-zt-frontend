@@ -1,0 +1,128 @@
+<template>
+    <div>
+        <div v-if="items" class="items">
+            <div class="items-item" v-for="(item,index) in items" :key="index">
+                <div class="item">
+                    <div style="padding: 20px;">
+                        <router-link :to="'/sale/mall/home/design_detail/'+item.id">
+                            <img v-if="item.fashions" :src="imgUrl+item.fashions[0].designPhotos[0]" style="width: 230px;height: 230px;">
+                        </router-link>
+                        <div style="margin-top: 15px;"><router-link :to="'/sale/mall/home/design_detail/'+item.id">
+                            <div class="ellipsis">{{item.name}}</div>
+                        </router-link></div>
+                        <div style="height:110px;margin-top: 15px;overflow:hidden;" class="factorys">
+                            <div v-for="(factory,_index) in item.companyItems" :key="_index">
+                                <div>{{factory.comp.name}}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-justify-between" style="border-top: 2px solid #eee;">
+                        <div>合作工厂</div>
+                        <div>{{item.cooperatedCount || 0}}家</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div style="text-align: right;">
+            <el-pagination background layout="prev, pager, next" :current-page.sync="queryOpt.page.pageNumber" :page-size="queryOpt.page.pageCount" :total="total"></el-pagination>
+        </div>
+
+        <!-- 右侧提示栏 -->
+        <FloatPanel></FloatPanel>
+
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash'
+    import { IMG_URL_PRE } from '@/config';
+    import { getItems } from '@/service/mall';
+    import FloatPanel from '../Panel.vue';
+    export default {
+        components: {
+            FloatPanel,
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                items:[],
+                queryOpt:{
+                    where:{
+                        ids:null,
+                        key:null,
+                        priceType:[0,1],
+                        catIds:null,
+                    },
+                    page:{
+                        pageNumber:1,
+                        pageCount:16,
+                    },
+                    order: [
+                        ["createdAt","desc"]
+                    ],
+                },
+                total:0,
+            }
+        },
+        watch: {
+            queryOpt: {
+                handler() {
+                    this.debounceRefreshItems();
+                },
+                deep: true
+            },
+        },
+        created() {
+            // this.queryOpt.where.priceType = this.$route.params.id;
+            console.log(this.queryOpt.where.priceType);
+            this.debounceRefreshItems = _.debounce(this.refreshItems, 500);
+        },
+        mounted() {
+            this.refreshItems();
+        },
+        methods: {
+            goto(path) {
+                this.$router.push(path);
+            },
+            refreshItems() {
+                getItems(this.queryOpt).then(rst=>{
+                    if (rst.rows && rst.rows.length>0) {
+                        this.items=rst.rows;
+                        this.total = rst.count;
+                    }
+                    console.log(rst);
+                }).catch(err => {
+                    this.$message.error(err.message);
+                });
+            },
+        }
+    }
+</script>
+<style scoped src="../style.css"></style>
+<style scoped>
+    .items{
+        width: 1200px;
+        overflow: hidden;
+        margin: 0 auto;
+    }
+    .item{
+        width: 270px;
+        background:rgba(255,255,255,1);
+        box-shadow:0px 0px 8px 0px rgba(204,204,204,1);
+        border-radius:6px;
+        margin: 10px auto;
+    }
+    .item>div{
+        padding: 20px;
+    }
+    .factorys>*:not(:first-child){
+        margin-top: 10px;
+    }
+    .items-item {
+        width: 25%;
+        display: inline-block;
+        vertical-align: top;
+    }
+</style>

@@ -1,0 +1,204 @@
+<!-- 手机号注册 -->
+<template>
+    <div>
+        <el-form :model="ruleForm" :rules="rules" ref="ruleForm">
+            <el-form-item prop="mp">
+                <el-input v-model="ruleForm.mp" :maxlength="11" placeholder="请输入手机号"></el-input>
+            </el-form-item>
+            <el-form-item prop="captcha">
+                <el-input v-model="ruleForm.captcha" placeholder="请输入图形验证码" class="reg-create-captcha-ipt">
+                    <div slot="append" v-bind:style="{background:captchaBg}" class="captcha-img" @click="refreshCaptcha">
+                    </div>
+                </el-input>
+            </el-form-item>
+            <el-form-item style="margin-bottom:15px;" prop="sms">
+                <el-input placeholder="请输入短信验证码" v-model="ruleForm.sms">
+                    <template slot="append">
+                        <div v-if="invsec<=0" @click="getMobileCode" style="cursor: pointer;">获取验证码</div>
+                        <div v-if="invsec>0">{{invsec}}秒后重试</div>
+                    </template>
+                </el-input>
+            </el-form-item>
+            <div style="margin-bottom:15px;" class="flex">
+                <el-checkbox style="padding:5px 0;font-size:12px;color:#808080;line-height:19px;" v-model="clause">我已阅读并同意<span style="display: none;">中国</span>家居产业智联网条款</el-checkbox>
+            </div>
+            <el-form-item style="text-align:center;">
+                <el-button v-if="clause" @click="verify_phone('ruleForm')" style="width:75px;" size="small" type="primary">下一步</el-button>
+                <el-button v-else style="width:75px;" size="small" type="info" disabled>下一步</el-button>
+            </el-form-item>
+        </el-form>
+    
+        <!-- 弹出框 -->
+        <!-- <el-dialog :title="popTitle" :visible.sync="popVisible" :destroy-on-close="true">
+            <Login v-if="popTitle=='用户登录'" :smsData="smsData" @success="popVisible=false" @close="popVisible=false"></Login>
+        </el-dialog> -->
+
+    </div>
+</template>
+<script>
+    import { getCaptCha, sendSmsCode } from '@/service/common';
+    import { phoneReg } from "@/utils";
+    import { createMobileAccount,createMobileAccountAgo } from '@/service/account';
+    // import Login from '@/components/login/login.vue';
+    export default {
+        components: {
+            // Login,
+        },
+        props: {},
+        data() {
+            var checkPhone = (rule, value, callback) => {
+                if (!value) {
+                return callback(new Error('请输入手机号'));
+                } else {
+                    const reg = phoneReg
+                    if (reg.test(value)) {
+                        createMobileAccountAgo({
+                            mobile: this.ruleForm.mp,
+                        }).then((rst) => {
+                            if (rst.step==2) {
+                                return callback(new Error('该手机号已注册，请点击右上角登录'));
+                            } else {
+                                callback();
+                            }
+                        }).catch(err => {
+                            console.log(err);
+                            callback();
+                        });
+                    } else {
+                        return callback(new Error('请输入正确的手机号'));
+                    }
+                }
+            };
+            return {
+                // popTitle: null,
+                // popVisible: false,
+                ruleForm: {
+                    mp: '',
+                    captcha: '',
+                    sms: ''
+                },
+                rules: {
+                    mp: [{validator: checkPhone, trigger: 'blur'}],
+                    captcha: [
+                        { required: true, message: '请输入图形验证码', trigger: 'blur' }
+                    ],
+                    sms: [
+                        { required: true, message: '请输入短信验证码', trigger: 'blur' }
+                    ]
+                },
+                captchaBg: null,
+                captchaToken: null,
+                invsec: 0,
+                timer: null,
+                smsData:{
+                    type:"sms",
+                    phone:null,
+                },
+                clause:false,
+            }
+        },
+        mounted() {
+            this.refreshCaptcha();
+        },
+        methods: {
+            // openModal(title) {
+            //     this.popTitle = '用户登录';
+            //     this.popVisible = true;
+            //     this.smsData.phone = this.ruleForm.mp;
+            // },
+            refreshCaptcha() {
+                getCaptCha().then(rsp => {
+                    this.captchaBg = `url('data:image/svg+xml,${encodeURIComponent(rsp.svg)}') no-repeat center`;
+                    this.captchaToken = rsp.token;
+                }).catch(err => {
+                    this.$message.error(err.message);
+                })
+            },
+            getMobileCode() {
+                sendSmsCode(this.ruleForm.mp).then(() => {
+                    this.invsec = 60;
+                    this.timer = setInterval(() => {
+                        if (this.invsec == 0) {
+                            clearInterval(this.timer);
+                            return;
+                        }
+                        this.invsec--;
+                    }, 1000);
+                }).catch(err => {
+                    this.$message.error(err.message);
+                })
+            },
+            // 验证手机号是否存在
+            verify_phone(formName) {
+                this.$refs[formName].validate((valid) => {
+                    if (valid) {
+                        createMobileAccountAgo({
+                            mobile: this.ruleForm.mp,
+                        }).then((rst) => {
+                            if (rst.step<=1 && rst.has_password==0) {
+                                this.$confirm('该手机号已存在，但未完善信息，是否通过短信登录继续完善信息？', '温馨提示', { confirmButtonText: '短信登录',
+                                cancelButtonText: '取消', type: 'warning',
+                                }).then(() => {
+                                    // this.openModal();
+                                    this.$router.push({
+                                        path:"/login",
+                                        query:{
+                                            type:"sms",
+                                            phone:this.ruleForm.mp,
+                                        }
+                                    });
+                                });
+                            } else {
+                                this.submitForm();
+                            }
+                        }).catch(err => {
+                            console.log(err);
+                            this.submitForm();
+                        });
+                    } else {
+                        console.log('error submit!!');
+                        return false;
+                    }
+                });
+            },
+            submitForm() {
+                // 注册账号
+                createMobileAccount({
+                    mobile: this.ruleForm.mp,
+                    code: this.ruleForm.sms,
+                    captcha: this.ruleForm.captcha,
+                    captcha_token: this.captchaToken
+                }).then(() => {
+                    this.$store.state.regStep=2;
+                    this.$router.push('/create_comp');
+                }).catch(err => {
+                    this.refreshCaptcha();// 刷新二维码
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+            
+        }
+    }
+
+</script>
+<style>
+    .reg-create-captcha-ipt .el-input-group__append {
+        padding: 0 !important;
+        overflow: hidden;
+    }
+</style>
+<style scoped>
+    .form-title {
+        font-size: 16px;
+        font-weight: bold;
+        color: rgba(77, 77, 77, 1);
+    }
+
+    .captcha-img {
+        height: 38px;
+        background-size: 100% 100% !important;
+        width: 110px;
+        cursor: pointer;
+    }
+</style>

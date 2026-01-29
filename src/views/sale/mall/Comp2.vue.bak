@@ -1,0 +1,113 @@
+<template>
+    <div class="flex flex-justify-between">
+        <div v-for="(item,index) in comp" :key="index" class="item">
+            <img v-if="item.fashions" :src="imgUrl+item.fashions[0].designPhotos[0]" style="width: 230px;height: 230px;">
+            <div class="flex flex-justify-between flex-align-center">
+                <div>
+                    <span class="icon iconfont icon-yigou1"></span>
+                    <span>报名工厂</span>
+                </div>
+                <div><b style="font-size:18px;">{{item.factCount || 0}}</b> 家</div>
+            </div>
+            <div class="flex flex-justify-between flex-align-center">
+                <div>
+                    <span class="icon iconfont icon-yigou1"></span>
+                    <span>销售成交总量</span>
+                </div>
+                <div><b style="font-size:18px;">{{item.orderCount || 0}}</b> 单</div>
+            </div>
+            <div><el-button @click="popAddPur(item,'1')" type="info" size="small" plain>我要上架</el-button></div>
+            <!-- <div><el-button @click="popAddPur(item,'2')" type="info" size="small" plain>放入采购车</el-button></div> -->
+        </div>
+
+        <el-dialog :class="{'dialogActive':popType == 2}" :title="popTitle" :visible.sync="popVisible">
+            <ItemPopShop v-if="popType == 1" :productID="productID" @hide="popHide"></ItemPopShop>
+            <!-- <ItemShopCart v-if="popType == 2" :itemData="itemData" @hide="popHide"></ItemShopCart> -->
+        </el-dialog>
+    </div>
+</template>
+
+<script>
+    import { IMG_URL_PRE } from '@/config';
+    import ItemPopShop from './ItemPopShop.vue';
+    // import ItemShopCart from '@/views/sale/pur/ItemShopCart.vue';
+
+    export default {
+        props:['comp'],
+        components: {
+            ItemPopShop,
+            // ItemShopCart,
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                popTitle:"",
+                popVisible:false,
+                popType:1,
+                productID:null,
+                itemData:null,
+                items: [
+                    {
+                        img: require('@/assets/images/sale/mall/位图.png'),
+                        name: '欧式风格简约组合沙发',
+                        orderCount: 100,
+                        factCount: 100
+                    },
+                    {
+                        img: require('@/assets/images/sale/mall/位图.png'),
+                        name: '欧式风格简约组合沙发',
+                        orderCount: 100,
+                        factCount: 100
+                    },
+                    {
+                        img: require('@/assets/images/sale/mall/位图.png'),
+                        name: '欧式风格简约组合沙发',
+                        orderCount: 100,
+                        factCount: 100
+                    },
+                    {
+                        img: require('@/assets/images/sale/mall/位图.png'),
+                        name: '欧式风格简约组合沙发',
+                        orderCount: 100,
+                        factCount: 100
+                    },
+                ],
+            }
+        },
+        async created() {
+            console.log("comp2");console.log(this.comp);
+            
+        },
+        methods: {
+            popAddPur(item,type){
+                if (type == 1) {
+                    this.popTitle="请选择需要发布的店铺";
+                } else {
+                    this.popTitle="加入采购车";
+                }
+                this.productID = item.id;
+                this.popVisible=true;
+                this.popType = type;
+                this.itemData = item;
+            },
+            popHide() {
+                this.popVisible=false;
+            },
+        }
+    }
+</script>
+<style scoped>
+    div>>> .dialogActive .el-dialog {
+        min-width: 650px;
+    }
+    .item{
+        width: 270px;
+        background:rgba(255,255,255,1);
+        box-shadow:0px 0px 8px 0px rgba(204,204,204,1);
+        border-radius:6px;
+        padding: 20px;
+    }
+    .item>*:not(:first-child){
+        margin-top: 20px;
+    }
+</style>

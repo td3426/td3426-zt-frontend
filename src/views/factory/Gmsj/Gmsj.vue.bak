@@ -1,0 +1,406 @@
+<template>
+    <div class="container">
+        <div class="search-bar">
+            <div class="flex flex-align-center">
+                <div style="width:100px;font-size:18px;color:rgba(41,41,41,1);"><b>设计超市</b></div>
+                <el-input v-model="query.key" placeholder="请输入内容" style="max-width: 500px;margin-left: 50px;">
+                    <el-select v-model="query.type" slot="prepend" placeholder="请选择">
+                      <el-option label="工厂款" value="1"></el-option>
+                      <el-option label="设计师款" value="2"></el-option>
+                    </el-select>
+                    <el-button @click="search()" slot="append" icon="el-icon-search"></el-button>
+                  </el-input>
+            </div>
+        </div>
+        <div v-if="searchData" class="tab_menu tab_menu1 flex">
+            <div v-for="(item,index) in tabList1" :key="index" @click="tab1(index)" class="menu_item" :class="{'cur1':tab1Index == index}">
+                {{item.name}}
+            </div>
+        </div>
+        <div v-else class="tab_menu flex">
+            <div v-for="(item,index) in tabList" :key="index" @click="tab(index)" class="menu_item" :class="{'cur':tabIndex == index}">
+                {{item.name}}
+            </div>
+        </div>
+        <!-- <div class="block filter-bar">
+            <div class="flex" style="position: relative;">
+                <div>产品类目：</div>
+                <div class="cat-select flex-1 flex">
+                    <div v-for="(cat,index) of cats" :key="index" :style="{ width:cat.expand ? '100%':'auto'  }">
+                        <div class="cat-name" style="font-weight: bold;">
+                            <el-checkbox @change="checkCat(cat,index)" :value="cat.checked"></el-checkbox>
+                            <span @click="clickCat(index,cat)">{{cat.name}}</span>
+                        </div>
+                        <div v-if="cat.children && cat.expand" class="flex cat-childs">
+                            <div class="cat-name" v-for="(child,_idx) of cat.children" :key="_idx">
+                                <el-checkbox @change="checkCat(child,_idx,index)" :value="child.checked"></el-checkbox>
+                                <span>{{child.name}}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-if="expandCats" class="cat-collapse" @click="collapseCat">收起</div>
+            </div>
+            <div class="flex">
+                <div>排序方式：</div>
+                <div class="filter-items">
+                    <span @click="sorting(0)" :class="{selected:queryOpt.sort_by==0}">
+                        价格&nbsp;
+                        <a-icon v-if="queryOpt.sort_by==0 && queryOpt.sort_dir==0" type="arrow-up" />
+                        <a-icon v-if="queryOpt.sort_by==0 && queryOpt.sort_dir==1" type="arrow-down" />
+                    </span>
+                    <span @click="sorting(1)" :class="{selected:queryOpt.sort_by==1}">
+                        人气&nbsp;
+                        <a-icon v-if="queryOpt.sort_by==1 && queryOpt.sort_dir==0" type="arrow-up" />
+                        <a-icon v-if="queryOpt.sort_by==1 && queryOpt.sort_dir==1" type="arrow-down" />
+                    </span>
+                    <span @click="sorting(2)" :class="{selected:queryOpt.sort_by==2}">
+                        发布时间&nbsp;
+                        <a-icon v-if="queryOpt.sort_by==2 && queryOpt.sort_dir==0" type="arrow-up" />
+                        <a-icon v-if="queryOpt.sort_by==2 && queryOpt.sort_dir==1" type="arrow-down" />
+                    </span>
+                </div>
+            </div>
+        </div> -->
+        <div class="listContent">
+                <!-- <div class="items">
+                    <div v-for="(item,idx) of items" :key="idx">{{item.name}}</div>
+                </div> -->
+                <div>
+                    <div>
+                        <el-row :gutter="20">
+                            <el-col v-for="(item,idx) of items" :key="idx" :xs="24" :sm="24" :md="12" :lg="12" :xl="8">
+                                
+                                <div @click="gotoDetail(item.product_no)" class="item flex">
+                                    <div>
+                                        <!-- <img :src="imgUrl+item.design_photos[0]"> -->
+                                        <ItemImages :imgs="item.design_photos" :preUrl="imgUrl" width="230px"></ItemImages>
+                                    </div>
+                                    <div class="detail flex-1">
+                                        <div style="margin-bottom:14px;" class="item-name ellipsis">{{item.name}}</div>
+                                        <div style="margin-bottom:11px;line-height:22px;">
+                                            <span style="font-size:12px;color:#D70000;font-weight:bold;">
+                                                ￥<em style="font-size:18px;font-style: normal;">{{item.price}}</em></span>
+                                        </div>
+                                        <div style="margin-bottom:5px;" class="item-type">
+                                            <div style="margin-bottom:9px;" class="flex">
+                                                <div style="margin-right:30px;" v-if="item.cat" class="flex flex-align-center">
+                                                    <i style="font-size:13px;color:#808080;margin-right:6px;" class="iconfont icon-leimupinleifenleileibie1"></i>
+                                                    <span>{{item.cat.name}}</span>
+                                                </div>
+                                                <div v-if="item.style" class="flex flex-align-center">
+                                                    <i style="font-size:15px;color:#808080;margin-right:6px;" class="iconfont icon-fengge"></i>
+                                                    <span class="">{{item.style.name}}</span>
+                                                </div>
+                                            </div>
+                                            <div class="flex">
+                                                <div style="margin-right:30px;" v-if="item.series" class="flex flex-align-center">
+                                                    <i style="font-size:14px;color:#808080;margin-right:6px;" class="iconfont icon-xilie1"></i>
+                                                    <span class="">{{item.series.name}}</span>
+                                                </div>
+                                                <div class="flex flex-align-center">
+                                                    <i style="font-size:12px;color:#808080;margin-right:6px;" class="iconfont icon-liulan"></i>
+                                                    <span class="">{{item.n_visited}}人看过</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div style="margin-bottom:14px;" class="font14-grey1 ellipsis">设计理念：{{item.design_idea}}</div>
+                                        <div class="head flex">
+                                            <div class="head-left">
+                                                <img :src="imgUrl+item.design_photos[0]" alt="">
+                                            </div>
+                                            <div class="head-right flex-1">
+                                                <div v-if="item.designer">{{item.designer.name}}</div>
+                                                <div v-if="item.designer_comp">{{item.designer_comp.name}}</div>
+                                            </div>
+                                        </div>
+                                        <div style="position:absolute;left:0;bottom:0;">
+                                            <el-button size="mini" @click="gotoDetail(item.id)">签约购买</el-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </el-col>
+                        </el-row>
+                    </div>
+                    <div style="text-align: right;">
+                        <el-pagination background layout="prev, pager, next" :total="total"></el-pagination>
+                    </div>
+                </div>
+            </div>
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash'
+    import { IMG_URL_PRE } from '@/config'
+    import { fetchTree } from '@/util'
+    import { getCats,listProducts,listPercentProducts } from '@/service/item';
+    import ItemImages from '@/components/ItemImages.vue'
+    export default {
+        components: {
+            ItemImages,
+        },
+        data() {
+            return {
+                imgUrl: IMG_URL_PRE,
+                query:{
+                    key:null,
+                    type:"工厂款"
+                },
+                searchData:"",
+                tabList:[
+                    {name:"设计版权购买"},
+                    {name:"分成合作"},
+                ],
+                tabIndex:"0",
+                tabList1:[
+                    {name:"共1112条结果"},
+                    {name:"价格"},
+                    {name:"浏览量"},
+                ],
+                tab1Index:"0",
+                cats: [],
+                queryOpt: {
+                    pagesize: null,
+                    page: 1,
+                    sort_by: 0,
+                    sort_dir: 0,
+                    cat_ids: []
+                },
+                items: [],
+                total:0
+            }
+        },
+        watch: {
+            queryOpt: {
+                handler() {
+                    this.debounceRefreshItems();
+                },
+                deep: true
+            }
+        },
+        computed: {
+            expandCats: function () {
+                return this.cats.find(cat => {
+                    return cat.expand;
+                });
+            }
+        },
+        async created() {
+            // let _cats = await getCats();
+            // this.cats = fetchTree(_cats, 0, null);
+            // console.log(this.cats);
+            this.debounceRefreshItems = _.debounce(this.refreshItems, 500);
+        },
+        mounted() {
+            this.refreshItems();
+        },
+        methods: {
+            gotolink(path){
+                this.$router.push(path);
+            },
+            gotoDetail(id) {
+                this.$router.push("gmsj/detail/"+parseInt(this.tabIndex+1)+"/"+id);
+            },
+            refreshItems() {
+                console.log('refreshItems');
+                listProducts(this.queryOpt).then(rst => {
+                    this.total=rst.total;
+                    this.items = rst.list;
+                    console.log(this.items);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+            refreshFcItems() {
+                console.log('refreshFcItems');
+                listPercentProducts(this.queryOpt).then(rst => {
+                    this.total=rst.total;
+                    this.items = rst.list;
+                    console.log(this.items);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+             // 选项卡
+            tab(index) {
+                this.tabIndex = index;
+                console.log(index);
+                if (index == 0) {
+                    this.refreshItems();
+                } else if (index == 1) {
+                    this.refreshFcItems();
+                }
+            },
+             // 选项卡
+            tab1(index) {
+                this.tab1Index = index;
+                console.log(index);
+            },
+            search() {
+                console.log("search");
+            },
+            collapseCat() {
+                this.cats.forEach((cat, i) => {
+                    cat.expand = false;
+                    this.$set(this.cats, i, cat);
+                });
+            },
+            clickCat(idx, cat) {
+                console.log(cat);
+                cat.expand = !cat.expand;
+                this.$set(this.cats, idx, cat);
+            },
+            checkCat(cat, idx, pidx) {
+                console.log(cat, idx, pidx);
+                cat.checked = !cat.checked
+                if (cat.children && cat.children.length > 0) {
+                    for (let r of cat.children) {
+                        r.checked = cat.checked;
+                    }
+                    this.$set(this.cats, idx, cat);
+                } else {
+                    if (pidx >= 0) {
+                        if (cat.checked == true) {
+                            this.cats[pidx].checked = true;
+                        } else {
+                            let hasChecked = this.cats[pidx].children.find(r => {
+                                return r.checked == true;
+                            });
+                            this.cats[pidx].checked = hasChecked ? true : false;
+                        }
+                        this.$set(this.cats, pidx, this.cats[pidx]);
+                    }
+                }
+                this.queryOpt.cat_ids = this.cats.reduce((pre, cur) => {
+                    if (cur.checked) {
+                        pre.push(cur.id);
+                        if (cur.children && cur.children.length > 0) {
+                            let checkedIds = cur.children.reduce((_pre, _cur) => {
+                                if (_cur.checked) _pre.push(_cur.id);
+                                return _pre;
+                            }, []);
+                            if (checkedIds.length > 0) pre.concat(checkedIds);
+                        }
+                    }
+                    return pre;
+                }, []);
+            },
+            sorting(sort_by) {
+                this.queryOpt.sort_by = sort_by;
+                if (this.queryOpt.sort_dir == 0) {
+                    this.queryOpt.sort_dir = 1
+                } else {
+                    this.queryOpt.sort_dir = 0
+                }
+            },
+        }
+    }
+</script>
+<style scoped src="./style.css"></style>
+<style scoped>
+    .search-bar{
+        min-width: 1200px;
+        background: #fff;
+        padding:40px;
+        border-bottom: 1px solid #CCCCCC;
+    }
+    .search-bar>div{
+        max-width: 90%;
+        margin: 0 auto;
+    }
+    .search-bar>div >>> .el-select .el-input {
+        width: 130px;
+    }
+    /*----选项卡----*/
+    .tab_menu {
+        min-width: 1200px;
+        background: #fff;
+        padding-left: 150px;
+        border-bottom: 1px solid #CCCCCC;
+    }
+    .tab_menu .menu_item{
+        padding: 0 30px;
+        height: 80px;
+        line-height: 80px;
+        margin-right:30px;
+        cursor: pointer;
+        font-size: 16px;
+        color: #292929;
+        font-weight:bold;
+    }
+    .tab_menu .menu_item.cur{
+        color: #CC995A;
+    }
+    .tab_menu.tab_menu1 .menu_item {
+        color: #808080;
+    }
+    .tab_menu.tab_menu1 .menu_item.cur1{
+        color: #292929;
+        background: #F5F5F5;
+    }
+    /* -------内容------- */
+    .block {
+        background: rgba(255, 255, 255, 1);
+        color: rgba(41, 41, 41, 1);
+        overflow: auto;
+        margin: 30px;
+        padding: 0 30px;
+    }
+    .item{
+        min-width: 520px;
+        /* height: 280px; */
+        overflow: hidden;
+        border:1px solid rgba(204,204,204,1);
+        padding: 20px;
+    }
+    .item img {
+        width: 180px;
+        height: 180px;
+    }
+
+    .item .item-name {
+        font-size: 18px;
+        font-weight: bold;
+        color: rgba(41, 41, 41, 1);
+        line-height: 25px;
+    }
+
+    .item .detail {
+        margin-left: 20px;
+        position: relative;
+    }
+    .item .detail>div {
+        margin-bottom: 10px;
+    }
+    .item .detail>div:last-child {
+        margin-bottom: 0;
+    }
+    .item .detail .item-type span {
+        display: inline-block;
+        margin-right: 20px;
+        line-height: 25px;
+    }
+    .item .detail .item-type i{
+        font-size:14px;
+        color:#808080;
+    }
+    .item .detail .head-left {
+        width: 60px;
+        height:60px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin-right: 10px;
+    }
+    .item .detail .head-left img {
+        width: 100%;
+        height: 100%;
+    }
+    .item .detail .head-right>div{
+        font-size:14px;
+        color: #808080;
+        line-height: 30px;
+    }
+</style>

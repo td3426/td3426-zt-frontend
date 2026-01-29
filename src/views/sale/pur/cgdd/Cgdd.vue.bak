@@ -1,0 +1,511 @@
+<!-- 商品管理 -->
+<template>
+    <div class="container">
+        <div class="header" style="min-width:1450px;"><div>采购订单</div></div>
+        <div style="min-width:1450px">
+            <div class="flex" style="margin: 20px;background: white;">
+                <div style="padding: 20px 10px 20px 20px;" class="flex">
+                    <div class="screen-text">订单状态</div>
+                    <div class="screen-right screen-select">
+                        <template>
+                            <el-select v-model="orderState" @change="order_state" :popper-append-to-body="false" placeholder="全部">
+                                <el-option v-for="item in options" :key="item.id"
+                                :label="item.value" :value="item.id">
+                                </el-option>
+                            </el-select>
+                        </template>
+                    </div>
+                </div>
+                <div style="padding:20px 10px;" class="flex">
+                    <div class="screen-text">发货时间</div>
+                    <div class="screen-right screen-time">
+                        <template>
+                            <el-date-picker
+                                    v-model="pickerOptionsValue1"
+                                    type="daterange"
+                                    range-separator="至"
+                                    start-placeholder="开始日期"
+                                    end-placeholder="结束日期">
+                            </el-date-picker>
+                        </template>
+                    </div>
+                </div>
+                <!-- <div style="padding:20px 10px;" class="flex">
+                    <div class="screen-text">物流状态</div>
+                    <div class="screen-right screen-select">
+                        <template>
+                            <el-select v-model="optionsValue" placeholder="全部">
+                                <el-option
+                                        v-for="item in options"
+                                        :key="item.value"
+                                        :label="item.label"
+                                        :value="item.value">
+                                </el-option>
+                            </el-select>
+                        </template>
+                    </div>
+                </div> -->
+                <div style="padding:20px 10px;" class="flex">
+                    <div class="screen-radio">
+                        <template>
+                            <el-radio-group v-model="radio">
+                                <el-radio :label="1">工厂自有款</el-radio>
+                                <el-radio :label="2">设计师合作款</el-radio>
+                            </el-radio-group>
+                        </template>
+                    </div>
+                </div>
+                <!-- <div style="width: 300px;background: rgba(255,255,255,1);padding:20px 10px;" class="flex">
+                    <div class="screen-input">
+                        <template>
+                            <el-input
+                                    placeholder="请输入内容"
+                                    prefix-icon="el-icon-search"
+                                    v-model="input2">
+                            </el-input>
+                        </template>
+                    </div>
+                    <div class="screen-button">查询</div>
+                </div> -->
+            </div>
+            <!--内容-->
+            <div class="Cgdd-content" style="margin: 20px;background: white;">
+                <div class="nav-header">
+                    <div class="flex">
+                        <div style="width:380px;" class="flex">产品</div>
+                        <div class="flex-1">工厂</div>
+                        <div class="flex-1">采购数量</div>
+                        <div class="flex-1">采购单价</div>
+                        <div class="flex-1">小计</div>
+                        <div class="flex-1">发货时间</div>
+                        <div class="flex-1">发货数量</div>
+                        <div class="flex-1">物流状态</div>
+                        <div class="flex-1">运费</div>
+                        <div class="flex-1" style="width:100px">总价</div>
+                        <div class="flex-1">订单状态</div>
+                        <div class="flex-1" style="width:100px">操作</div>
+                    </div>
+                </div>
+                <div v-if="list" class="dialog-content">
+                    <div class="dialog-content-item" v-for="(item,index) of list" :key="index">
+                        <div class="flex dialog-content-header">
+                            <div class="flex" style="margin-right: 20px">
+                                订单号：{{item.code}}
+                            </div>
+                            <div class="flex">创建时间：{{item.createdAt | moment("YYYY-MM-DD HH:mm:ss")}}</div>
+                        </div>
+                        <el-table :data="item.entries" style="font-size: 14px;" ref="_table">
+                            <el-table-column style="text-align: center" prop="date1" width="380">
+                                <template slot-scope="scope">
+                                    <div class="flex">
+                                        <div @click="goto('/sale/pur/cgdd/detail'+item.id)" class="coverImg flex-justify-between">
+                                            <!--<div class="background_a" style="background-image: url('../../../assets/images/bg1.jpg')">-->
+                                            <!--</div>-->
+                                            <img v-if="scope.row.fashion" :src="imgUrl+scope.row.fashion.designPhotos[0]" alt="">
+                                        </div>
+                                        <div class="flex-1 flex-justify-between">
+                                            <h3 v-if="scope.row.item" class="text-name">{{scope.row.item.name}}</h3>
+                                            <p v-if="scope.row.companyItem && scope.row.companyItem.designerUser" class="text-type">设计师：{{scope.row.companyItem.designerUser.name}}</p>
+                                            <p v-if="scope.row.companyItem && scope.row.companyItem.designerComp" class="text-company">{{scope.row.companyItem.designerComp.name}}</p>
+                                        </div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="name">
+                                <div>{{item.factory.name}}</div>
+                            </el-table-column>
+                            <el-table-column prop="count">
+                                <template slot-scope="scope">    
+                                    <div>{{scope.row.count}}</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="price">
+                                <template slot-scope="scope">    
+                                    <div>￥{{scope.row.price | price00}}</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="amount">
+                                <template slot-scope="scope">    
+                                    <div>￥{{scope.row.amount | price00}}</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column width="110px">
+                                <template slot-scope="scope">    
+                                    <div class="stock" v-for="(stock,idx) in scope.row.periods" :key="idx">
+                                        <div class="font14-grey1">{{stock.date | moment("YYYY-MM-DD")}}</div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="count">
+                                <template slot-scope="scope">
+                                    <div class="stock" v-for="(stock,idx) in scope.row.periods" :key="idx">
+                                        <div class="font14-grey1">{{stock.count}}</div>
+                                    </div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="logistics">
+                                <template slot-scope="scope">
+                                    <div v-if="(scope.row.logistics || '').length>0">已发货</div>
+                                    <div v-else>--</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="carriage">
+                                <template>    
+                                    <div>￥{{item.carriage | price00}}</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="amount" width="100px">
+                                <template>    
+                                    <div>￥{{item.amount | price00}}</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column>
+                                <template>
+                                    <div v-if="item.state<=1">待付款</div>
+                                    <div v-if="item.state==2">待工厂确认</div>
+                                    <div v-if="item.state==3">待用户确认</div>
+                                    <div v-if="item.state==4">待收货</div>
+                                    <div v-if="item.state==99">交易成功</div>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="date6" width="100px">
+                                <template>
+                                    <el-button v-if="item.state==1" size="mini" @click.stop="paySubmit(item)">付款</el-button>
+                                    <!-- <el-button v-if="item.state==3" size="mini" @click.stop="qrSubmit(item)">继续交易</el-button>
+                                    <el-button v-if="item.state==3" size="mini" @click.stop="qrSubmit(item)">取消交易</el-button> -->
+                                    <el-button size="mini" @click.stop="removeOrder(item.id)">删除订单</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </div>
+                </div>
+
+                <div style="text-align: right;">
+                    <el-pagination background layout="prev, pager, next" :current-page.sync="queryOpt.page.pageNumber" :page-size="queryOpt.page.pageCount" :total="total"></el-pagination>
+                </div>
+            </div>
+
+        </div>
+        <el-dialog :title="popTitle" :visible.sync="popVisible">
+
+        </el-dialog>
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash';
+    import {  } from '@/service/company';
+    import { IMG_URL_PRE } from '@/config';
+    import { listPurOrder,payPurOrder,delPurOrder } from '@/service/sale';
+    export default {
+        components: {
+            
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                popVisible: false,
+                popTitle: '',
+                popType:null,
+                input2:"",
+                // 下拉框
+                options: [
+                    {id: 0,value: '全部'},
+                    {id: 1,value: '待付款'},
+                    {id: 2,value: '待工厂确认'},
+                    {id: 3,value: '待收货'},
+                ],
+                orderState:0,
+                // 时间选择
+                pickerOptions: {
+                    shortcuts: [{
+                        text: '最近一周',
+                        onClick(picker) {
+                            const end = new Date();
+                            const start = new Date();
+                            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7);
+                            picker.$emit('pick', [start, end]);
+                        }
+                    }, {
+                        text: '最近一个月',
+                        onClick(picker) {
+                            const end = new Date();
+                            const start = new Date();
+                            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30);
+                            picker.$emit('pick', [start, end]);
+                        }
+                    }, {
+                        text: '最近三个月',
+                        onClick(picker) {
+                            const end = new Date();
+                            const start = new Date();
+                            start.setTime(start.getTime() - 3600 * 1000 * 24 * 90);
+                            picker.$emit('pick', [start, end]);
+                        }
+                    }]
+                },
+                pickerOptionsValue1: '',
+                radio:1,
+                checked:false,
+                list:[],
+                queryOpt:{
+                    page:{
+                        pageNumber:1,
+                        pageCount:15,
+                    },
+                    where:{
+                        state:null,
+                    },
+                    order: [
+                        ["createdAt","desc"]
+                    ],
+                },
+                total:0,
+            }
+        },
+        filters:{
+            price00(price) {
+                var f_x = Math.round(price * 100) / 100;
+                var s_x = f_x.toString();
+                var pos_decimal = s_x.indexOf('.');
+                if (pos_decimal < 0) {
+                    pos_decimal = s_x.length;
+                    s_x += '.';
+                }
+                while (s_x.length <= pos_decimal + 2) {
+                    s_x += '0';
+                }
+                return s_x;
+            },
+        },
+        watch: {
+            queryOpt: {
+                handler() {
+                    this.debounceRefreshItems();
+                },
+                deep: true
+            },
+        },
+        created() {
+            this.debounceRefreshItems = _.debounce(this.refreshItems, 500);
+        },
+        mounted() {
+            this.refreshItems();
+        },
+        methods: {
+            goto(path){
+                this.$router.push(path);
+            },
+            order_state(event) {
+                let arr = [];
+                if (event == 0) {
+                    this.queryOpt.where.state = null;
+                    arr = [];
+                } else if (event == 1) {
+                    arr.push(1);
+                    this.queryOpt.where.state = arr;
+                    arr = [];
+                } else if (event == 2) {
+                    arr.push(2);
+                    this.queryOpt.where.state = arr;
+                    arr = [];
+                } else if (event == 2) {
+                    arr.push(2);
+                    this.queryOpt.where.state = arr;
+                    arr = [];
+                }
+            },
+            refreshItems() {
+                console.log('refreshItems');
+                listPurOrder(this.queryOpt).then(rst => {
+                    if (rst.rows && rst.rows.length>0) {
+                        this.total=rst.count;
+                        this.list = rst.rows;
+                    }
+                    console.log(this.list);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+            paySubmit(item) {
+                this.$router.push({
+                    path:"/sale/pur/pay",
+                    query:{
+                        o:item.code,
+                        i:item.id,
+                        c:item.count,
+                        f:item.carriage,
+                        p:item.amount,
+                    }
+                });
+                // payPurOrder(orderId).then(rst => {
+                //     console.log('payPurOrder',rst);
+                // }).catch(err => {
+                //     console.log(err);
+                //     this.$message.error(err.message);
+                // });
+            },
+            removeOrder(id) {
+                var orderId = [];
+                orderId.push(id);
+                this.$confirm('此操作将永久删除该订单, 是否继续?', '提示', {
+                    confirmButtonText: '确定',cancelButtonText: '取消',type: 'warning'
+                }).then(() => {
+                    delPurOrder(orderId).then(rst => {
+                        console.log('payPurOrder',rst);
+                        this.refreshItems();
+                        this.$message.success("删除成功");
+                    }).catch(err => {
+                        console.log(err);
+                        this.$message.error(err.message);
+                    });
+                })
+            },
+        }
+    }
+</script>
+<style>
+
+</style>
+<style scoped src="./style.css"></style>
+<style scoped>
+
+    /*--------查询按钮-------*/
+    .screen-button {
+        width: 48px;
+        text-align: center;
+        height: 30px;
+        line-height: 30px;
+        background: #CC995A;
+        border-radius: 6px;
+        font-size: 14px;
+        color: #FFFFFF;
+        margin: 5px 10px 0 10px;
+    }
+    .screen-text {
+        width: 70px;
+        line-height: 40px;
+        font-size: 14px;
+        color: #292929;
+    }
+    .screen-select {
+        width: 140px;
+    }
+    div>>> .screen-time .el-range-editor.el-input__inner {
+        width: 270px;
+    }
+    div>>> .screen-time .el-date-editor .el-range-separator {
+        padding: 0;
+        width: 6%;
+    }
+    div>>> .el-radio {
+        margin-right: 15px;
+    }
+    div>>> .el-table .cell {
+        text-align: center;
+    }
+    div>>> .el-table td:first-child .cell {
+        text-align: left;
+    }
+    div>>> .el-button+.el-button {
+        margin: 10px 0;
+    }
+    .screen-radio {
+        width: 235px;
+        line-height: 40px;
+    }
+    .screen-input {
+        min-width: 150px;
+    }
+    /*----------列表内容部分--------*/
+    div>>> .el-table--enable-row-transition .el-table__body tr:nth-child(n+2) td:nth-child(n+6) {
+        opacity: 0;
+    }
+    .dialog-content {
+        background: #fff;
+        padding: 0 20px 20px 20px;
+    }
+    .nav-header {
+        padding:0 20px;
+        height: 80px;
+        line-height: 80px;
+        overflow-x: auto;
+    }
+    .nav-header>div {
+        min-width: 550px;
+    }
+    .nav-header>div>div {
+        text-align: center;
+        padding:0 10px;
+    }
+    .nav-header>div>div:first-child {
+        width: 260px;
+        text-align: left;
+        padding-left: 120px;
+    }
+    .coverImg {
+        padding-right: 20px;
+        cursor: pointer;
+    }
+    .coverImg img{
+        width: 120px;
+        height: 120px;
+    }
+    .text-name {
+        text-align: left;
+        font-size: 16px;
+        font-weight:bold;
+        color: #4D4D4D;
+        line-height: 22px;
+        margin-bottom: 17px;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    .text-type,.text-company,.text-mi {
+        text-align: left;
+        font-weight:500;
+        font-size: 14px;
+        color:rgba(128,128,128,1);
+        margin-bottom: 10px;
+    }
+    .text-mi {
+        color: #4D4D4D;
+    }
+    .text-company:last-child {
+        margin-bottom: 0;
+    }
+    .dialog-content-item {
+        position: relative;
+        margin-bottom: 20px;
+        /*border-top: 1px solid #E6E6E6;*/
+        border-left: 1px solid #E6E6E6;
+        border-right: 1px solid #E6E6E6;
+    }
+    .dialog-content-item:last-child {
+        margin-bottom: 0;
+    }
+    .dialog-content-header {
+        width: 100%;
+        height: 49px;
+        line-height: 49px;
+        padding-left: 20px;
+        background: #E2EDF8;
+        position: absolute;
+        top: 0;
+        z-index: 999;
+    }
+    /* 交期 */
+    .stock {
+        margin-bottom:10px;
+    }
+    .stock:last-child {
+        margin-bottom:0;
+    }
+    .stock>div {
+        font-size: 12px;
+    }
+    
+</style>

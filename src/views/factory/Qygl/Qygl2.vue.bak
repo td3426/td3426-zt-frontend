@@ -1,0 +1,196 @@
+<template>
+    <div style="background:#fff;">
+        <div v-if="items" class="content-table" style="min-height:300px;padding:20px;">
+            <el-table :data="items" style="width: 100%" ref="_table">
+                <el-table-column style="text-align: center" prop="date1" label="产品" width="380">
+                    <template slot-scope="scope">
+                        <!-- <div @click="gotoDetail()" class="flex">
+                            <div class="left-coverImg flex-justify-between">
+                            <img :src="imgUrl+scope.row.design_photos[0]" alt="">
+                            </div>
+                            <div class="td1-right flex-1 flex-justify-between">
+                                <p class="right-title">{{scope.row.name}}</p>
+                                <p class="right-head">
+                                    <img :src="scope.row.designer.headerUrl" alt="">
+                                </p>
+                                <p v-if="scope.row.designer" class="right-name">{{scope.row.designer.name}}</p>
+                            </div>
+                        </div> -->
+                        <div @click="gotoDetail(scope.row.product_no)" class="flex">
+                            <div class="left-coverImg flex-justify-between">
+                                <img v-if="(scope.row.product_fashion || '').length>0" :src="imgUrl+scope.row.product_fashion[0].design_photos[0]" alt="">
+                            </div>
+                            <div style="text-align:left;" class="flex-1 flex-justify-between">
+                                <h3 class="font14-grey ellipsis2">{{scope.row.name}}</h3>
+                                <p v-if="scope.row.designer" style="margin-bottom:8px;" class="font14-grey1">设计师：{{scope.row.designer.name}}</p>
+                                <p v-if="scope.row.designer_comp" style="margin-bottom:0px;" class="font14-grey1">{{scope.row.designer_comp.name}}</p>
+                            </div>
+                        </div>
+                    </template>
+                </el-table-column>
+                <!-- <el-table-column prop="product_no" label="商品编号">
+                </el-table-column> -->
+                <el-table-column prop="price" label="一口价">
+                    <template slot-scope="scope">    
+                        <div>￥{{scope.row.price | price00}}</div>
+                    </template>
+                </el-table-column>
+                <el-table-column label="操作">
+                    <template slot-scope="scope">
+                        <el-button size="mini" @click="goPay(scope.row)">
+                            去付款
+                        </el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </div>
+
+        <div style="text-align: right;">
+            <el-pagination background layout="prev, pager, next" :current-page.sync="queryOpt.page" :page-size="queryOpt.pagesize" :total="total"></el-pagination>
+        </div>
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash';
+    import { IMG_URL_PRE } from '@/config';
+    import { facListWaitPayProducts } from '@/service/item';
+    export default {
+        props:[''],
+        components: {
+            
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                queryOpt: {
+                    pagesize: 15,
+                    page: 1,
+                    sort_by: 0,
+                    sort_dir: 0,
+                    cat_ids: [],
+                },
+                items:[],
+                total:0,
+            }
+        },
+        watch: {
+            queryOpt: {
+                handler() {
+                    this.debounceRefreshItems();
+                },
+                deep: true
+            },
+        },
+        filters:{
+            price00(price) {
+                var f_x = Math.round(price * 100) / 100;
+                var s_x = f_x.toString();
+                var pos_decimal = s_x.indexOf('.');
+                if (pos_decimal < 0) {
+                    pos_decimal = s_x.length;
+                    s_x += '.';
+                }
+                while (s_x.length <= pos_decimal + 2) {
+                    s_x += '0';
+                }
+                return s_x;
+            },
+        },
+        async created() {
+            this.debounceRefreshItems = _.debounce(this.refreshItems, 500);
+        },
+        mounted() {
+            this.refreshItems();
+        },
+        methods: {
+            gotolink(path){
+                this.$router.push(path);
+            },
+            gotoDetail(id) {
+                this.$router.push("/factory/gmsj/bqxs/detail/"+id);
+            },
+            goPay(item) {
+                this.$router.push({
+                    path:"/factory/signPay",
+                    query:{
+                        o:item.contract_no,
+                        t:item.transaction_no,
+                        p:item.price,
+                    }
+                });
+            },
+            refreshItems(){console.log('facListWaitPayProducts');
+                facListWaitPayProducts({
+                    pagesize:this.queryOpt.pagesize,
+                    page:this.queryOpt.page,
+                    // sort_by:this.queryOpt.sort.sort_by,
+                    // sort_dir:this.queryOpt.sort.sort_dir,
+                    // stat:this.queryOpt.stat
+                }).then(rst=>{
+                    if (rst.list && rst.list.length>0) {
+                        this.items = rst.list;
+                    }
+                    console.log(this.items);
+                }).catch(err => {
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            },
+        }
+    }
+</script>
+<style scoped src="../style.css"></style>
+<style scoped>
+    
+    /* --------列表内容-------- */
+    .content-table>>> .el-table .cell {
+        text-align: center;
+    }
+    .content-table>>> .el-table {
+        border-top: 1px solid #EBEEF5;
+        border-left: 1px solid #EBEEF5;
+        border-right: 1px solid #EBEEF5;
+    }
+    .content-table>>> .el-button {
+        margin-left: 0;
+        margin-bottom:10px;
+    }
+    .content-table {
+        padding-bottom: 20px;
+    }
+    .left-coverImg {
+        padding-right: 20px;
+    }
+    .left-coverImg img{
+        width: 120px;
+        height: 120px;
+    }
+    .right-title {
+        text-align: left;
+        font-size: 16px;
+        font-weight:bold;
+        color: #4D4D4D;
+        line-height: 22px;
+        margin-bottom: 17px;
+    }
+    .right-head {
+        width: 40px;height: 40px;
+        border-radius: 50%;
+        overflow: hidden;
+    }
+    .right-head img {
+        width: 100%;height: 100%;
+    }
+    .td1-right>p{
+        margin-bottom: 7px;
+    }
+    .right-name {
+        text-align: left;
+        font-weight:500;
+        font-size: 14px;
+        color:rgba(128,128,128,1);
+        margin-bottom: 10px;
+    }
+
+</style>
