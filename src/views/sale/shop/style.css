@@ -1,0 +1,44 @@
+.block{
+    background: rgba(255,255,255,1);
+    box-shadow: 0px 0px 4px 0px rgba(204, 204, 204, 1);
+}
+.block>.header{
+    padding: 20px 30px;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+    color: rgba(41, 41, 41, 1);
+    font-weight: bold;
+}
+.block>.body{
+    padding: 20px;
+}
+/* 商品详情页头部 */
+.header {
+    width: auto!important;
+    min-width: 960px;
+    background:#fff;
+    position: relative;
+    z-index: 999;
+}
+.header>div {
+    line-height:80px;
+    padding:0 30px;
+    margin: 0 auto;
+    font-size:18px;color:#292929;
+}
+/* 页面布局 */
+.container {
+    width:100%;height:100%;overflow:auto;
+}
+.ellipsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+}
+.ellipsis2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}

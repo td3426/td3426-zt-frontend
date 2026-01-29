@@ -1,0 +1,91 @@
+<template>
+    <div style="color:rgba(41,41,41,1);background:rgba(255,255,255,1);height: 100%;overflow: hidden;">
+        <div style="font-size:24px;font-weight:bold;width: 304px;margin: 45px auto;overflow: hidden;">
+            <span>欢迎注册</span>
+            <span style="float: right;"><span style="display: none;">中国</span>家居产业智联网</span>
+        </div>
+        <div style="width: 920px;margin: 0 auto;">
+            <div style="font-size:18px;font-weight:bold;padding-left: 30px;">请选择公司类型</div>
+            <div style="width:100%;overflow: hidden;">
+                <div class="flex flex-pack-center block">
+                    <div>
+                        <div class="block-inner">
+                            <img src="../assets/images/reg1.png">
+                            <div class="block-title">南康家具工厂</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-pack-center block">
+                    <div>
+                        <div class="block-inner">
+                            <img src="../assets/images/reg2.png">
+                            <div class="block-title">家具设计公司</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-pack-center block">
+                    <div>
+                        <div class="block-inner">
+                            <img src="../assets/images/reg3.png">
+                            <div class="block-title">家具销售公司</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-pack-center block">
+                    <div>
+                        <div class="block-inner">
+                            <img src="../assets/images/reg4.png">
+                            <div class="block-title">生产供应公司</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    export default {
+        components: {
+            // SliderIndex 
+        },
+        data() {
+            return {
+
+            }
+        },
+
+        methods: {
+            
+        }
+    }
+</script>
+<style scoped>
+    .backgroud {
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .block {
+        float: left;
+        width: 50%;
+        padding: 30px 0;
+    }
+
+    .block>div {
+        width: 400px;
+        height: 300px;
+        text-align: center;
+        background: rgba(255, 255, 255, 1);
+        box-shadow: 0px 0px 8px 0px rgba(191, 185, 185, 0.5);
+        cursor: pointer;
+    }
+    .block-inner{
+        margin-top: 73px;
+    }
+    .block-title{
+        margin-top: 20px;
+        font-size:18px;
+        font-weight:bold;
+        color:rgba(77,77,77,1);
+    }
+</style>

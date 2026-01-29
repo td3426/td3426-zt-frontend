@@ -1,0 +1,267 @@
+<template>
+    <div>
+        <!-- 轮播大图 -->
+        <el-carousel :interval="2000" arrow="always" :height="bannerHeight + 'px'">
+            <el-carousel-item v-for="(img,index) in imgs" :key="index">
+                <img ref="bannerHeight" :src="img" width="100%" @load="imgLoad">
+            </el-carousel-item>
+        </el-carousel>
+        <!-- 家具工厂 -->
+        <div class="backgroud" style="height:100%;padding-top:60px">
+            <div class="text-center">
+                <h2>我是家具工厂</h2>
+                <span>
+                    I AM FURNITURE FACTORY
+                </span>
+            </div>
+            <!--产品类-->
+            <div class="flex" style="padding-top:50px;padding-bottom:50px">
+                <div class="flex-1 myproduct">
+                    <a href="#">
+                        <img src="../assets/images/Group 18.png" class="img-responsive" />
+                    </a>
+                </div>
+                <div class="flex-1 myproduct">
+                    <a href="#">
+                        <img src="../assets/images/Group 19.png" class="img-responsive" />
+                    </a>
+                </div>
+                <div class="flex-1 myproduct">
+                    <a href="#">
+                        <img src="../assets/images/Group 20.png" class="img-responsive" />
+                    </a>
+                </div>
+                <div class="flex-1 myproduct">
+                    <a href="#">
+                        <img src="../assets/images/Group 21.png" class="img-responsive" />
+                    </a>
+                </div>
+            </div>
+        </div>
+        <!-- 家具设计公司 -->
+        <div>
+            <div style="padding-top:60px;height:100%;">
+                <div style="text-align: center;">
+                    <h2>我是家具设计公司</h2>
+                    <span>
+                        I AM FURNITURE FACTORY
+                    </span>
+                </div>
+                <div class="flex" style="padding-top:50px;padding-bottom:50px">
+                    <div class="flex-1">
+                        <div class="thumbnail myicon" style="text-align:center">
+                            <a href="#" style="margin:auto"><img src="../assets/images/Group 5.png"
+                                    class="img-responsive" /></a>
+                            <div class="caption mytexticon text-center ">
+                                <span>设计免费曝光</span>
+                                <p>Design free exposure</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="thumbnail myicon" style="text-align:center">
+                            <a href="#" style="margin:auto"><img src="../assets/images/Group 16.png"
+                                    class="img-responsive" /></a>
+                            <div class="caption mytexticon text-center ">
+                                <span>一键电子合同签约</span>
+                                <p>One-click electronic contract signing</p>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <div class="thumbnail myicon" style="text-align:center">
+                            <a href="#" style="margin:auto"><img src="../assets/images/Group 17.png"
+                                    class="img-responsive" /></a>
+                            <div class="caption mytexticon text-center ">
+                                <span>多元化合作模式</span>
+                                <p>Multi-cooperative modep</p>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+        </div>
+        <!-- 家具销售公司 -->
+        <div class="backgroud box1" style="padding-top:60px;height:100%;">
+            <div class="text-center">
+                <h2>
+                    我是家具销售公司
+                </h2>
+                <span>
+                    I AM FURNITURE SALES COMPANY
+                </span>
+            </div>
+            <div class="flex" style="padding-top:50px;padding-bottom:50px">
+                <div class="flex-1" style="text-align:center">
+                    <div class="thumbnail myicon"
+                        style="text-align:center;background-color:white;width:240px;height:200px;margin:auto">
+                        <a href="#" style="margin:auto"><img src="../assets/images/Group 11.png" class="img-responsive"
+                                style="height:50px" /></a>
+                        <div class="caption mytexticon text-center ">
+                            <span>设计免费曝光</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1" style="text-align:center">
+                    <div class="thumbnail myicon"
+                        style="text-align:center;background-color:white;width:240px;height:200px;margin:auto">
+                        <a href="#" style="margin:auto"><img src="../assets/images/Group 10.png" class="img-responsive"
+                                style="height:50px" /></a>
+                        <div class="caption mytexticon text-center ">
+                            <span>多渠道上架一键管理</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex-1" style="text-align:center">
+                    <div class="thumbnail myicon"
+                        style="text-align:center;background-color:white;width:240px;height:200px;margin:auto">
+                        <a href="#" style="margin:auto"><img src="../assets/images/Group 9.png" class="img-responsive"
+                                style="height:50px" /></a>
+                        <div class="caption mytexticon text-center ">
+                            <span>多元化资金合作模式</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 页脚 -->
+        <div style="background:#292929;padding-top:50px;padding-bottom:20px;color:white;">
+            <div style="max-width: 90%;margin: 0 auto;">
+                <div style="margin-top:20px" class="flex">
+                    <div class="flex-1 flex">
+                        <div class="flex-1" style="text-align: right;padding-top: 50px;">
+                            <img class="img-fluid" src="../assets/images/logo1.png" style="width:68px;height:78px">
+                        </div>
+                        <div class="flex-1" style="text-align: left;padding-left: 30px;">
+                            <div style="margin-bottom: 20px;">上海智昌智能科技有限公司</div>
+                            电话：021-3478744<br />
+                            联系人：某某某<br />
+                            邮箱：23turgn@163.com<br />
+                            上海办公室：<br />
+                            南康办公室：<br />
+                        </div>
+                    </div>
+                    <div class="flex-1 flex flex-center" style="font-size:20px;">
+                        “智”在其中 应有“具”有
+                    </div>
+                </div>
+                <hr />
+                <div style="color:white;text-align:center">
+                    <div style="margin:auto">
+                        版权所有
+                        <br />
+                        CCopyright@2017
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        All Right Reserved
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    // import SliderIndex from '@/components/Slider-index.vue'
+    // import { Carousel } from 'element-ui';
+    export default {
+        components: {
+            // SliderIndex 
+        },
+        data() {
+            return {
+                imgs: [
+                    require('../assets/images/banner.jpg'),
+                    require('../assets/images/banner1.jpg'),
+                    require('../assets/images/banner.jpg'),
+                    require('../assets/images/banner1.jpg')
+                ],
+                bannerHeight: '',
+            }
+        },
+        mounted() {
+            this.imgLoad()
+            window.addEventListener('resize', () => {
+                if (this.$refs.bannerHeight[0]) this.bannerHeight = this.$refs.bannerHeight[0].height
+                this.imgLoad()
+            }, false)
+        },
+        methods: {
+            imgLoad() {
+                this.$nextTick(() => {
+                    if (this.$refs.bannerHeight[0]) this.bannerHeight = this.$refs.bannerHeight[0].height
+                })
+            }
+        }
+    }
+</script>
+<style scoped>
+    .backgroud {
+        background: #F5F5F5;
+        height: 480px;
+    }
+
+    .box1 {
+        background: url(../assets/images/iconbg.jpg) center;
+        background-size: cover;
+        min-height: 460px;
+    }
+
+    .myproduct {
+        margin: auto;
+        text-align: center;
+    }
+
+    .myproduct img {
+        width: 240px;
+        margin-bottom: 20px;
+    }
+
+    .text-center {
+
+        text-align: center;
+    }
+
+    .thumbnail {
+        display: block;
+        padding: 50px 30px;
+        margin-bottom: 20px;
+        line-height: 1.42857143;
+        background-color: rgba(0, 0, 0, 0);
+        border: none;
+    }
+
+    .thumbnail img {
+        width: 600px;
+    }
+
+    .caption1 {
+        margin: auto;
+    }
+
+    .caption1 .yuan {
+        margin: auto;
+    }
+
+    .myicon a img {
+        width: 50px;
+    }
+
+    .mytexticon {
+        margin-top: 20px;
+    }
+
+    .mytexticon span {
+        color: #292929;
+        font-size: 18px;
+    }
+
+    .mytexticon p {
+        color: #808080;
+        font-size: 16px;
+    }
+</style>

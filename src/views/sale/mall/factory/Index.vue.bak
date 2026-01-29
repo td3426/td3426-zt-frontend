@@ -1,0 +1,176 @@
+<template>
+    <div class="items">
+        <div class="items-item" v-for="(item,index) in items" :key="index">
+            <div class="item">
+                    <router-link :to="'/sale/mall/home/factory_detail/'+item.id">
+                        <img v-if="item.fashions" :src="imgUrl+item.fashions[0].designPhotos[0]" style="width: 230px;height: 230px;">
+                    </router-link>
+                <div>
+                    <router-link :to="'/sale/mall/home/factory_detail/'+item.id">
+                        <b class="ellipsis">{{item.name}}</b>
+                    </router-link>
+                </div>
+                <div class="flex">
+                    <div style="margin-right:12px;">
+                        <i style="font-size:16px;color:#4D4D4D;position:relative;top:-1px;" class="iconfont icon-gongchang1"></i></div>
+                    <div style="margin-right:12px;" class="flex-1 font14-grey1"><b class="ellipsis">{{item.createdByComp.name}}</b></div>
+                </div>
+                <div style="width:220px;" class="flex">
+                    <div style="margin-right:12px;">
+                        <i style="font-size:17px;color:#4D4D4D;position:relative;top:-3px;" class="iconfont icon-nengli"></i></div>
+                    <div style="margin-right:12px;" class="font14-grey1">工艺能力</div>
+                    <div style="position:relative;top:1px;"><el-rate v-model="item.createdByComp.ability" disabled :colors="colors"></el-rate></div>
+                </div>
+                <div style="width:220px;" class="flex">
+                    <div style="margin-right:12px;">
+                        <i style="font-size:18px;color:#4D4D4D;position:relative;top:-2px;" class="iconfont icon-a"></i></div>
+                    <div style="margin-right:12px;" class="font14-grey1">信用等级</div>
+                    <div style="position:relative;top:1px;"><el-rate v-model="item.createdByComp.credit" disabled :colors="colors"></el-rate></div>
+                </div>
+                <div style="text-align: center;">
+                    <ItemQuote v-if="item.companyItems && item.companyItems[0]" :quote="item.companyItems[0].prices"></ItemQuote>
+                </div>
+                <div class="flex flex-justify-between">
+                    <div><el-button @click="showPutaway(item)" type="info" size="small">我要上架</el-button></div>
+                    <div><el-button @click="showShopcart(item,0)" type="info" size="small">放入采购车</el-button></div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: right;">
+            <el-pagination background layout="prev, pager, next" :current-page.sync="queryOpt.page.pageNumber" :page-size="queryOpt.page.pageCount" :total="total"></el-pagination>
+        </div>
+
+        <!-- 右侧提示栏 -->
+        <FloatPanel></FloatPanel>
+
+        <el-dialog :destroy-on-close="true" :class="{'dialogActive':popTitle == '加入采购车'}" :title="popTitle" :visible.sync="popVisible">
+            <ItemPopShop v-if="popTitle == '请选择需要发布的店铺'" :productID="productID" @hide="popHide"></ItemPopShop>
+            <ItemShopCart v-if="popTitle == '加入采购车'" v-model="shopCart" @hide="popHide"></ItemShopCart>
+        </el-dialog>
+
+    </div>
+</template>
+
+<script>
+    import _ from 'lodash'
+    import { IMG_URL_PRE } from '@/config';
+    import { getItems } from '@/service/mall';
+    import ItemPopShop from '../ItemPopShop.vue';
+    import ItemQuote from '@/components/factory/ItemQuote.vue';
+    import ItemShopCart from '@/views/sale/pur/ItemShopCart.vue';
+    import FloatPanel from '../Panel.vue';
+
+    export default {
+        components: {
+            ItemPopShop,
+            ItemQuote,
+            ItemShopCart,
+            FloatPanel,
+        },
+        data() {
+            return {
+                imgUrl:IMG_URL_PRE,
+                popTitle:"",
+                popVisible:false,
+                productID:null,
+                shopCart:null,
+                shopCartIdx:null,
+                colorIndex:0,
+                colors:['#F66F6A','#F66F6A','#F66F6A'],
+                items: [],
+                queryOpt:{
+                    where:{
+                        ids:null,
+                        key:null,
+                        priceType:[2],
+                        catIds:null,
+                    },
+                    page:{
+                        pageNumber:1,
+                        pageCount:16,
+                    },
+                    order: [
+                        ["createdAt","desc"]
+                    ],
+                },
+                total:0,
+            }
+        },
+        watch: {
+            queryOpt: {
+                handler() {
+                    this.debounceRefreshItems();
+                },
+                deep: true
+            },
+        },
+        created() {
+            // this.queryOpt.where.priceType = parseInt(this.$route.params.id);
+            console.log(this.queryOpt.where.priceType);
+            this.debounceRefreshItems = _.debounce(this.refreshItems, 500);
+        },
+        mounted() {
+            this.refreshItems();
+        },
+        methods: {
+            goto(path) {
+                this.$router.push(path);
+            },
+            refreshItems() {
+                getItems(this.queryOpt).then(rst=>{
+                    if (rst.rows && rst.rows.length>0) {
+                        this.total = rst.count;
+                        this.items=rst.rows;
+                    }
+                    console.log(this.items);
+                }).catch(err => {
+                    this.$message.error(err.message);
+                });
+            },
+            showPutaway(item) {
+                this.popTitle="请选择需要发布的店铺";
+                this.popVisible=true;
+                this.productID = item.id;
+            },
+            showShopcart(item,index) {
+                this.popTitle="加入采购车";
+                this.popVisible=true;
+                this.shopCart = item;
+                this.shopCart.shopCartIdx = index;
+                this.shopCart.colorIndex = this.colorIndex;
+                // console.log(this.shopCart);
+            },
+            popHide() {
+                this.popVisible=false;
+            },
+        }
+    }
+</script>
+<style scoped src="../style.css"></style>
+<style scoped>
+    div>>> .dialogActive .el-dialog {
+        min-width: 650px;
+    }
+    .items{
+        width: 1200px;
+        overflow: hidden;
+        margin: 0 auto;
+    }
+    .items-item {
+        display: inline-block;
+        vertical-align: top;
+        width: 25%;
+    }
+    .item{
+        width: 270px;
+        background:rgba(255,255,255,1);
+        box-shadow:0px 0px 8px 0px rgba(204,204,204,1);
+        border-radius:6px;
+        padding: 20px;
+        margin: 10px auto;
+    }
+    .item>*:not(:first-child){
+        margin-top: 15px;
+    }
+</style>

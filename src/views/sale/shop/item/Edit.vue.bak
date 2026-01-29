@@ -1,0 +1,131 @@
+<template>
+    <div class="flex flex-v" style="height: 100%;">
+        <div class="page-header">{{ item.id ? '编辑商品':'新建商品' }}</div>
+        <div class="anchor-tabs">
+            <a-anchor :affix="false" :getContainer="getScrollContainer">
+                <a-anchor-link href="#item_base_info" title="基本信息" />
+                <a-anchor-link href="#item_ext_info" title="扩展信息" />
+                <a-anchor-link href="#item_ext_desc" title="宝贝描述" />
+            </a-anchor>
+        </div>
+        <div ref="item_scroll" class="flex-1 content">
+            <div id="item_base_info">
+                <div class="block">
+                    <div class="header">基本信息</div>
+                    <div class="body">
+                        <ItemBase :item.sync="item"></ItemBase>
+                    </div>
+                </div>
+            </div>
+            <div id="item_ext_info">
+                <div class="block">
+                    <div class="header">扩展信息</div>
+                    <div class="body">
+                        <ItemExtend :item.sync="item"></ItemExtend>
+                    </div>
+                </div>
+            </div>
+            <div id="item_ext_desc">
+                <div class="block">
+                    <div class="header">宝贝描述</div>
+                    <div class="body">
+                        <textarea style="width: 100%;" row="10"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <el-button type="warning" plain>存草稿</el-button>
+            <el-button type="warning" plain @click="submit">发布</el-button>
+        </div>
+    </div>
+</template>
+<script>
+    import { addItem } from '@/service/taobao';
+    import ItemBase from './detail/Base.vue';
+    import ItemExtend from './detail/Extend.vue';
+    export default {
+        components: {
+            ItemBase,
+            ItemExtend
+        },
+        data() {
+            return {
+                shopId: this.$route.params.shop_id,
+                item: {
+
+                }
+            }
+        },
+        async created() {
+            // this.cats = await getCats();
+        },
+        methods: {
+            getScrollContainer() {
+                return this.$refs.item_scroll
+            },
+            submit() {
+                addItem(this.shopId, {
+                    "location.state":"浙江",
+                    "location.city":"杭州",
+                    "stuff_status":"second",
+                    "num":"999",
+                    "price":"999",
+                    "type":"fixed",
+                    "title":"测试商品请不要拍",
+                    "desc":"这是一个好商品",
+                    "cid":"50011150"
+                }).then(rst=>{
+                    console.log(666,rst);
+                }).catch(err=>{
+                    console.log(err);
+                    this.$message.error(err.message);
+                });
+            }
+        }
+    }
+</script>
+<style scoped src="../style.css"></style>
+<style scoped>
+    .anchor-tabs {
+        box-shadow: 0px 0px 4px 0px rgba(204, 204, 204, 1);
+    }
+
+    .anchor-tabs>>>.ant-anchor {
+        padding: 0 !important;
+    }
+
+    .anchor-tabs>>>.ant-anchor-link {
+        float: left;
+        padding: 20px 15px;
+    }
+
+    .anchor-tabs>>>.ant-anchor-link-active {
+        background: rgba(249, 246, 241, 1);
+        color: rgba(204, 153, 90, 1);
+        border-top: 2px solid rgba(204, 153, 90, 1);
+    }
+
+    .content {
+        overflow: auto;
+    }
+
+    .content>div {
+        padding: 30px;
+    }
+
+    .content>div:not(:last-child) {
+        padding-bottom: 0;
+    }
+
+    .content>div>div {
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .footer {
+        padding: 10px;
+        background: rgba(255, 255, 255, 1);
+        border-top: 2px solid rgba(204, 153, 90, 1);
+        text-align: center;
+    }
+</style>

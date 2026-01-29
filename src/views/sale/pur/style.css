@@ -1,0 +1,135 @@
+/* 商品详情页头部 */
+.header {
+    width: auto;
+    min-width: 960px;
+    padding:0 30px;
+    background:#fff;
+    position: relative;
+    z-index: 999;
+}
+.header>div {
+    line-height:80px;
+    font-size:18px;color:#292929;
+}
+/* 页面布局 */
+.container {
+    width:100%;height:100%;
+    overflow:auto;
+}
+.listContent {
+    width: 100%;
+    min-width: 1200px;
+    padding:0 30px;
+    background: transparent;
+    margin: 30px auto;
+}
+.listContent>div {
+    width: auto;
+    padding:30px;
+    background:rgba(255,255,255,1);
+}
+.content {
+    width: 80%;min-width: 960px;
+    padding:0 30px;
+    background: transparent;
+    margin: 30px auto;
+}
+.content>div {
+    width: auto;
+    padding:0 30px 30px 30px;
+    background:rgba(255,255,255,1);
+}
+.block{
+    margin: 20px;
+    background: rgba(255,255,255,1);
+    box-shadow: 0px 0px 4px 0px rgba(204, 204, 204, 1);
+}
+.block .header{
+    padding: 20px 30px;
+    border-bottom: 1px solid #eee;
+    font-size: 16px;
+    color: rgba(41, 41, 41, 1);
+    font-weight: bold;
+}
+.block>.body{
+    padding: 20px;
+}
+.font16-black {
+    font-size: 16px;
+    font-weight: 500;
+    color: #292929;
+    line-height: 20px;
+}
+.font14-grey {
+    font-size: 14px;
+    font-weight: 500;
+    color: #4D4D4D;
+    line-height: 20px;
+}
+.font14-grey1 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #808080;
+    line-height: 20px;
+}
+.ellipsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+}
+.ellipsis2 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.ellipsis3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+.bg_img {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+}
+
+/*---------------------radio框样式-----------------------*/
+.regular-radio {
+    display: none;
+}
+.regular-radio + label {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    border: 1px solid #CC995A;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05), inset 0px -15px 10px -12px rgba(0,0,0,0.05);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: inline-block;
+    position: relative;
+}
+.regular-radio:checked + label:after {
+    content: ' ';
+    width: 8px;
+    height: 8px;
+    border-radius:50%;
+    position: absolute;
+    top: calc(50% - 4px);
+    left: calc(50% - 4px);
+    background: #CC995A;
+    box-shadow: inset 0px 0px 10px rgba(0,0,0,0.3);
+}
+.regular-radio:checked + label {
+    color: #99a1a7;
+    border: 1px solid #CC995A;
+    box-sizing: border-box;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05), inset 0px -15px 10px -12px rgba(0,0,0,0.05), inset 15px 10px -12px rgba(255,255,255,0.1), inset 0px 0px 10px rgba(0,0,0,0.1);
+}
+.regular-radio + label:active, .regular-radio:checked + label:active {
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05), inset 0px 1px 3px rgba(0,0,0,0.1);
+}
